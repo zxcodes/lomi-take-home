@@ -147,7 +147,7 @@ What follows from that:
   comparison of two model outputs: value equality can only block a carry, never grant one.
   Otherwise the value is pending with the previous value and review shown beside it.
 - **Evidence validation.** The same normalised substring check against that version's own text.
-  A quote that is not there, a value with no quote, an omitted field or a field returned twice
+  A quote that is not there, a value with no quote or a field returned twice
   becomes a gap with a reason; a rejected quote is kept for the reviewer to see.
 - **A new version while the previous is extracting: supersede.** The new version becomes current
   and queued at once. The old version is marked `superseded` and its attempt cancelled in the
