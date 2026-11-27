@@ -42,7 +42,7 @@ The API sits at the brief's paths on the same origin:
 | ------------------------------ | ---------------------------------------------------------------------------------------- |
 | `POST /documents`              | Multipart `type`, `file`, optional `title`. 202 with the document id.                    |
 | `POST /documents/:id/versions` | Multipart `file`. 202. Supersedes an unfinished version.                                 |
-| `GET /documents`               | List with status, current version and progress.                                          |
+| `GET /documents`               | Paged list: `bucket`, `type`, `q`, `sort`, `page`, `pageSize`. Items, total, counts.     |
 | `GET /documents/:id`           | Current version, status and values. `?version=N` reads an older one.                     |
 | `GET /documents/:id/progress`  | Pending, approved, corrected and carried-over counts.                                    |
 | `POST /values/:id/review`      | `{"decision":"approved"}` or `{"decision":"corrected","correctedValue":"…","note":"…"}`. |

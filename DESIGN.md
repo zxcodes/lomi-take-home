@@ -1,7 +1,7 @@
 # Design contract
 
 Binding for every UI change. Source: the owner's picked mocks, `.mocks/workspace.html` (reviewer
-screen, "A2") and the list screen of `.mocks/variant-a.html`. Tokens live in
+screen, "A2") and `.mocks/documents-table.html` (list screen, variant A "Status tabs"). Tokens live in
 `apps/web/app/styles.css`; primitives in `apps/web/app/components/ui/` own appearance, consumers
 own placement only (enforced by `@shadcn/lint` and `doc-review-design` in `oxlint.config.ts`).
 Merge classes with `cn` from `@/lib/utils`, which knows the custom groups below.
@@ -61,7 +61,32 @@ row values, titles of panes), 600 `font-semibold` (page and dialog titles).
 
 ## Spacing and layout
 
-4px grid. List page: `max-w-300` centred, `p-6`, `gap-5`. Rows `px-3.5 py-2.5 gap-3`.
+4px grid. List page: `max-w-300` centred, `p-6`, `gap-5`: header, toolbar, table card.
+
+**Documents table.** All list state lives in the URL of `/` (`bucket`, `type`, `q`, `sort`,
+`page`, `pageSize`; defaults omitted, invalid values fall back). Any change but paging returns
+to page 1.
+
+- Toolbar: status Tabs `All · To review · In progress · Failed · Reviewed`, each with its count
+  (faint, for the current type and search); then, right-aligned, the type NativeSelect and a
+  280px search ("Search title or file name", `/` focuses it, a `Kbd` shows while empty). Typing
+  reaches the URL after 250ms as a replace.
+- Table (`components/ui/table.tsx` owns the look): fixed layout, sunken 36px header band with
+  `text-xs` muted labels, 56px rows with hairlines, `pl-4` leading edge, `px-3` cells, hover
+  tint. Columns: Document (rest), Status 132px, Review 38%, Updated 112px, action 128px.
+  Document, Review (most pending) and Updated (newest) sort: a button in a `th` with `aria-sort`.
+- Row: title (`font-strong`) over `Type · vN · file.pdf` (`text-xs` muted, file mono); search
+  hits are marked in both. The title is a stretched link, so the whole row opens the reviewer
+  and the action (Retry when failed, else "New version") sits above it.
+- Review cell: extracted shows a 72×6 meter, "**N** of M to review" or "All M reviewed", then
+  "N carried over" and toned "N gaps"; failed shows the stored reason in danger; extracting
+  "Attempt N of 3"; queued "Waiting for a worker". Updated is relative ("9 min ago") from a
+  clock in loader and query data, with the UTC time as its title.
+- Footer, 48px: "1–25 of 59", Rows 10/25/50, "Page X of Y", previous/next icon buttons.
+- States: route skeleton (same header, tab labels with "–", eight bone rows); "No documents
+  yet" with Upload (no toolbar); "No documents match" with Clear filters; while a new page or
+  filter loads, the previous rows stay, dimmed (`aria-busy`); a page past the end moves to the
+  last page.
 
 **Reviewer frame.** Full viewport (`h-svh`), `px-4 pt-3 pb-4 gap-3`: a head line, then one
 card split into two equal panes (`grid-cols-2`, a 1px divider). Below 860px (`split:`

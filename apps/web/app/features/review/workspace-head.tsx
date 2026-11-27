@@ -6,9 +6,11 @@ import { Link } from "@tanstack/react-router";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DOCUMENT_TYPE_LABEL } from "@/features/documents/document-labels";
 import { VersionStatusBadge } from "@/features/documents/version-status-badge";
+import { useShortcut } from "@/lib/use-shortcut";
 
 /** Breadcrumb, title, the viewed version's status and file, the version switcher, upload. */
 export function WorkspaceHead({
@@ -21,6 +23,7 @@ export function WorkspaceHead({
   onUploadVersion: () => void;
 }) {
   const viewed = detail.version;
+  useShortcut("u", onUploadVersion);
   return (
     <div className="flex min-h-8 min-w-0 flex-wrap items-center gap-3">
       <Link
@@ -65,7 +68,7 @@ export function WorkspaceHead({
       <ThemeToggle />
       <Button variant="outline" size="sm" onClick={onUploadVersion}>
         <HugeiconsIcon icon={Upload04Icon} strokeWidth={1.75} />
-        Upload new version
+        Upload new version <Kbd>U</Kbd>
       </Button>
     </div>
   );

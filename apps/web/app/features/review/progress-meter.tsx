@@ -10,10 +10,16 @@ const SEGMENTS = [
 ] as const;
 
 /**
- * One 88×6 bar with a segment per decided state; the undecided remainder stays track. Drawn
- * as SVG so the proportions are attributes, not inline styles.
+ * One 88×6 bar (72×6 at `sm`, in table rows) with a segment per decided state; the undecided
+ * remainder stays track. Drawn as SVG so the proportions are attributes, not inline styles.
  */
-export function ProgressMeter({ progress }: { progress: Progress }) {
+export function ProgressMeter({
+  progress,
+  size = "default",
+}: {
+  progress: Progress;
+  size?: "default" | "sm";
+}) {
   const reviewed = progress.total - progress.pending;
   const widths = SEGMENTS.map((segment) =>
     progress.total === 0 ? 0 : (progress[segment.key] / progress.total) * WIDTH,
@@ -24,7 +30,11 @@ export function ProgressMeter({ progress }: { progress: Progress }) {
       aria-label={`${reviewed} of ${progress.total} reviewed`}
       viewBox={`0 0 ${WIDTH} 6`}
       preserveAspectRatio="none"
-      className="h-1.5 w-22 shrink-0 overflow-hidden rounded-full bg-track shadow-track"
+      className={
+        size === "sm"
+          ? "h-1.5 w-18 shrink-0 overflow-hidden rounded-full bg-track shadow-track"
+          : "h-1.5 w-22 shrink-0 overflow-hidden rounded-full bg-track shadow-track"
+      }
     >
       {SEGMENTS.map((segment, index) => {
         const width = widths[index] ?? 0;

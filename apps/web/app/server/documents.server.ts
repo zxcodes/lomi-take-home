@@ -1,10 +1,13 @@
 import type { QuerySql } from "@doc-review/database/client";
 import {
+  countDocuments,
   getDocument as getDocumentRow,
+  getDocumentSummary as getDocumentSummaryRow,
   getVersionDetail,
   getVersionText,
-  listDocuments as listDocumentRows,
+  listDocumentPage,
   listVersionProgress,
+  type ListDocumentPageRow,
   listVersions,
   lockDocument,
 } from "@doc-review/database/queries/documents";
@@ -20,6 +23,8 @@ import { locateQuote } from "@doc-review/extraction/evidence";
 import {
   StoredVersionStatus,
   type DocumentDetail,
+  type DocumentList,
+  type DocumentListQuery,
   type DocumentSummary,
   type ExtractionAccepted,
   type Progress,
@@ -72,22 +77,9 @@ async function progressByVersion(
   );
 }
 
-export async function listDocumentSummaries(): Promise<DocumentSummary[]> {
-  // One snapshot, so each row's progress belongs to the version the row names as current.
-  const { rows, progress } = await sql.begin(
-    "isolation level repeatable read read only",
-    async (tx) => {
-      const documents = await listDocumentRows(tx);
-      return {
-        rows: documents,
-        progress: await progressByVersion(
-          tx,
-          documents.map((row) => row.versionId),
-        ),
-      };
-    },
-  );
-  return rows.map((row) => ({
+// GetDocumentSummary selects the same columns, so its row has the same shape.
+function documentSummary(row: ListDocumentPageRow): DocumentSummary {
+  return {
     id: row.id,
     type: DocumentType.parse(row.type),
     title: row.title,
@@ -95,9 +87,54 @@ export async function listDocumentSummaries(): Promise<DocumentSummary[]> {
     // The current version is never superseded, so this parse also guards that invariant.
     status: VersionStatus.parse(row.status),
     failureReason: row.failureReason,
-    progress: progress.get(row.versionId) ?? EMPTY_PROGRESS,
+    fileName: row.fileName,
+    attempts: row.attempts,
+    progress: {
+      total: row.total,
+      pending: row.pending,
+      approved: row.approved,
+      corrected: row.corrected,
+      carriedOver: row.carriedOver,
+      gaps: row.gaps,
+    },
     createdAt: row.createdAt.toISOString(),
-  }));
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+/** One page of the list, its total and every bucket's count, filtered and paged in Postgres. */
+export async function listDocumentSummaries(query: DocumentListQuery): Promise<DocumentList> {
+  const filters = { type: query.type ?? null, q: query.q ?? null };
+  // One snapshot, so the items, the total and the counts describe the same moment.
+  const { rows, counts } = await sql.begin(
+    "isolation level repeatable read read only",
+    async (tx) => ({
+      rows: await listDocumentPage(tx, {
+        ...filters,
+        bucket: query.bucket,
+        sort: query.sort,
+        pageSize: query.pageSize,
+        pageOffset: (query.page - 1) * query.pageSize,
+      }),
+      counts: await countDocuments(tx, filters),
+    }),
+  );
+  // Unreachable: an aggregate without GROUP BY always returns one row.
+  if (counts === null) throw new Error("CountDocuments returned no row");
+  const byBucket = {
+    all: counts.allDocuments,
+    review: counts.review,
+    progress: counts.progress,
+    failed: counts.failed,
+    reviewed: counts.reviewed,
+  };
+  return {
+    items: rows.map(documentSummary),
+    total: byBucket[query.bucket],
+    page: query.page,
+    pageSize: query.pageSize,
+    counts: byBucket,
+  };
 }
 
 /** The document with the current version, or version `version` when given. */
@@ -116,35 +153,25 @@ async function readDocumentDetail(
   documentId: string,
   version: number | undefined,
 ): Promise<DocumentDetail> {
-  const document = await getDocumentRow(db, { id: documentId });
+  const document = await getDocumentSummaryRow(db, { id: documentId });
   if (document === null) throw new ApiFailure("not_found", `No document ${documentId}.`);
   const versions = await listVersions(db, { documentId });
-  const current = versions.at(-1);
-  // Unreachable: a document is created together with its first version.
-  if (current === undefined) throw new Error(`Document ${documentId} has no versions`);
-  const requested =
-    version === undefined ? current : versions.find((row) => row.version === version);
+  const wanted = version ?? document.version;
+  const requested = versions.find((row) => row.version === wanted);
   if (requested === undefined) {
-    throw new ApiFailure("not_found", `Document ${documentId} has no version ${version}.`);
+    throw new ApiFailure("not_found", `Document ${documentId} has no version ${wanted}.`);
   }
   const detail = await getVersionDetail(db, { id: requested.id });
   // Unreachable: the version was just listed and versions are never deleted.
   if (detail === null) throw new Error(`Version ${requested.id} vanished`);
-  const type = DocumentType.parse(document.type);
+  const summary = documentSummary(document);
   const [values, progress] = await Promise.all([
     valueViews(db, requested.id, detail.parsedText),
-    progressByVersion(db, [current.id, requested.id]),
+    progressByVersion(db, [requested.id]),
   ]);
 
   return {
-    id: document.id,
-    type,
-    title: document.title,
-    currentVersion: current.version,
-    status: VersionStatus.parse(current.status),
-    failureReason: current.failureReason,
-    progress: progress.get(current.id) ?? EMPTY_PROGRESS,
-    createdAt: document.createdAt.toISOString(),
+    ...summary,
     versions: versions.map((row) => ({
       version: row.version,
       status: StoredVersionStatus.parse(row.status),
@@ -154,14 +181,14 @@ async function readDocumentDetail(
     version: {
       id: detail.id,
       version: detail.version,
-      isCurrent: detail.id === current.id,
+      isCurrent: detail.version === document.version,
       status: StoredVersionStatus.parse(detail.status),
       failureReason: detail.failureReason,
       fileName: detail.fileName,
       parsedText: detail.parsedText,
       carriedFromVersion: detail.carriedFromVersion,
       attempts: detail.attempts,
-      values: inExpectedOrder(type, values),
+      values: inExpectedOrder(summary.type, values),
       progress: progress.get(detail.id) ?? EMPTY_PROGRESS,
       createdAt: detail.createdAt.toISOString(),
       extractedAt: detail.extractedAt?.toISOString() ?? null,

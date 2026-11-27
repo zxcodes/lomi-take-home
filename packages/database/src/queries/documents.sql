@@ -68,25 +68,90 @@ where dv.document_id = @document_id
   )
 returning dv.id, dv.version;
 
--- name: ListDocuments :many
+-- name: ListDocumentPage :many
+-- One page of the list. The bucket, type and search filters are the same as CountDocuments, so
+-- its bucket count is this list's total. `q` matches the title or the current file name as a
+-- case-insensitive substring; %, _, ! and backslash in it match literally. The LIKE escape is !
+-- because the generated code embeds this text in a JS template literal, which eats backslashes.
+with search as (
+  select '%' || replace(replace(replace(sqlc.narg(q)::text, '!', '!!'), '%', '!%'), '_', '!_') || '%'
+    as pattern
+)
 select
-  d.id,
-  d.type,
-  d.title,
-  d.created_at,
-  cv.id as version_id,
-  cv.version,
-  cv.status,
-  cv.failure_reason
-from documents d
-join lateral (
-  select v.id, v.version, v.status, v.failure_reason
-  from document_versions v
-  where v.document_id = d.id
-  order by v.version desc
-  limit 1
-) cv on true
-order by d.created_at desc, d.id;
+  s.id,
+  s.type,
+  s.title,
+  s.created_at,
+  s.version,
+  s.status,
+  s.failure_reason,
+  s.file_name,
+  s.attempts,
+  s.updated_at,
+  s.total,
+  s.pending,
+  s.approved,
+  s.corrected,
+  s.carried_over,
+  s.gaps
+from document_summaries s
+cross join search
+where (@bucket::text = 'all' or s.bucket = @bucket::text)
+  and (sqlc.narg(type)::text is null or s.type = sqlc.narg(type)::text)
+  and (
+    search.pattern is null
+    or s.title ilike search.pattern escape '!'
+    or s.file_name ilike search.pattern escape '!'
+  )
+order by
+  case when @sort::text = 'title' then lower(s.title) end,
+  case when @sort::text = 'pending' then s.pending end desc,
+  s.updated_at desc,
+  s.id
+limit @page_size::integer
+offset @page_offset::integer;
+
+-- name: CountDocuments :one
+-- How many documents each bucket holds under the type and search filters of ListDocumentPage.
+with search as (
+  select '%' || replace(replace(replace(sqlc.narg(q)::text, '!', '!!'), '%', '!%'), '_', '!_') || '%'
+    as pattern
+)
+select
+  count(*)::integer as all_documents,
+  (count(*) filter (where s.bucket = 'review'))::integer as review,
+  (count(*) filter (where s.bucket = 'progress'))::integer as progress,
+  (count(*) filter (where s.bucket = 'failed'))::integer as failed,
+  (count(*) filter (where s.bucket = 'reviewed'))::integer as reviewed
+from document_summaries s
+cross join search
+where (sqlc.narg(type)::text is null or s.type = sqlc.narg(type)::text)
+  and (
+    search.pattern is null
+    or s.title ilike search.pattern escape '!'
+    or s.file_name ilike search.pattern escape '!'
+  );
+
+-- name: GetDocumentSummary :one
+select
+  id,
+  type,
+  title,
+  created_at,
+  version,
+  status,
+  failure_reason,
+  file_name,
+  attempts,
+  updated_at,
+  total,
+  pending,
+  approved,
+  corrected,
+  carried_over,
+  gaps
+from document_summaries
+where id = @id;
 
 -- name: GetDocument :one
 select id, type, title, created_at
@@ -126,20 +191,7 @@ from document_versions
 where id = @id;
 
 -- name: ListVersionProgress :many
--- The one place the progress rules live. Each value counts once, by its latest review: none is
--- pending, a carried-over copy is carriedOver, otherwise its decision. A version without values
--- has no row.
-select
-  ev.version_id,
-  count(*)::integer as total,
-  (count(*) filter (where lr.decision is null))::integer as pending,
-  (count(*) filter (where lr.decision = 'approved' and lr.carried_from_review_id is null))::integer
-    as approved,
-  (count(*) filter (where lr.decision = 'corrected' and lr.carried_from_review_id is null))::integer
-    as corrected,
-  (count(*) filter (where lr.carried_from_review_id is not null))::integer as carried_over,
-  (count(*) filter (where ev.value is null))::integer as gaps
-from extracted_values ev
-left join reviews lr on lr.id = (select max(r.id) from reviews r where r.value_id = ev.id)
-where ev.version_id = any(@version_ids::uuid[])
-group by ev.version_id;
+-- The rules live in the version_progress view; every version has a row.
+select version_id, total, pending, approved, corrected, carried_over, gaps
+from version_progress
+where version_id = any(@version_ids::uuid[]);

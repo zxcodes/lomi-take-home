@@ -117,6 +117,80 @@ CREATE TABLE public.reviews (
 
 
 --
+-- Name: version_progress; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.version_progress AS
+ SELECT v.id AS version_id,
+    p.total,
+    p.pending,
+    p.approved,
+    p.corrected,
+    p.carried_over,
+    p.gaps,
+    p.last_reviewed_at
+   FROM (public.document_versions v
+     CROSS JOIN LATERAL ( SELECT (count(*))::integer AS total,
+            (count(*) FILTER (WHERE (lr.decision IS NULL)))::integer AS pending,
+            (count(*) FILTER (WHERE ((lr.decision = 'approved'::text) AND (lr.carried_from_review_id IS NULL))))::integer AS approved,
+            (count(*) FILTER (WHERE ((lr.decision = 'corrected'::text) AND (lr.carried_from_review_id IS NULL))))::integer AS corrected,
+            (count(*) FILTER (WHERE (lr.carried_from_review_id IS NOT NULL)))::integer AS carried_over,
+            (count(*) FILTER (WHERE (ev.value IS NULL)))::integer AS gaps,
+            max(lr.created_at) AS last_reviewed_at
+           FROM (public.extracted_values ev
+             LEFT JOIN public.reviews lr ON ((lr.id = ( SELECT max(r.id) AS max
+                   FROM public.reviews r
+                  WHERE (r.value_id = ev.id)))))
+          WHERE (ev.version_id = v.id)) p);
+
+
+--
+-- Name: document_summaries; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.document_summaries AS
+ SELECT d.id,
+    d.type,
+    d.title,
+    d.created_at,
+    cv.id AS version_id,
+    cv.version,
+    cv.status,
+    cv.failure_reason,
+    cv.file_name,
+    ( SELECT (count(*))::integer AS count
+           FROM public.extraction_attempts a
+          WHERE ((a.version_id = cv.id) AND (a.started_at >= cv.queued_at))) AS attempts,
+    GREATEST(cv.created_at, cv.queued_at, cv.extracted_at, p.last_reviewed_at) AS updated_at,
+        CASE
+            WHEN (cv.status = ANY (ARRAY['queued'::text, 'extracting'::text])) THEN 'progress'::text
+            WHEN (cv.status = 'failed'::text) THEN 'failed'::text
+            WHEN (p.pending > 0) THEN 'review'::text
+            ELSE 'reviewed'::text
+        END AS bucket,
+    p.total,
+    p.pending,
+    p.approved,
+    p.corrected,
+    p.carried_over,
+    p.gaps
+   FROM ((public.documents d
+     JOIN LATERAL ( SELECT v.id,
+            v.version,
+            v.status,
+            v.failure_reason,
+            v.file_name,
+            v.created_at,
+            v.queued_at,
+            v.extracted_at
+           FROM public.document_versions v
+          WHERE (v.document_id = d.id)
+          ORDER BY v.version DESC
+         LIMIT 1) cv ON (true))
+     JOIN public.version_progress p ON ((p.version_id = cv.id)));
+
+
+--
 -- Name: reviews_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -308,4 +382,5 @@ ALTER TABLE ONLY public.reviews
 --
 
 INSERT INTO public.schema_migrations (version) VALUES
-    ('20261127133101');
+    ('20261127133101'),
+    ('20261127154812');

@@ -23,3 +23,17 @@ const timestampFormat = new Intl.DateTimeFormat("en-US", {
 export function formatTimestamp(iso: string): string {
   return `${timestampFormat.format(new Date(iso))} UTC`;
 }
+
+const MINUTE_MS = 60_000;
+
+/**
+ * `Just now`, `9 min ago`, `3 h ago`, `2 d ago`. Pure in `now`, which the caller takes from
+ * loader or query data, so the server and the browser render the same words.
+ */
+export function formatRelativeTime(iso: string, now: number): string {
+  const minutes = Math.floor((now - Date.parse(iso)) / MINUTE_MS);
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 60 * 24) return `${Math.floor(minutes / 60)} h ago`;
+  return `${Math.floor(minutes / (60 * 24))} d ago`;
+}

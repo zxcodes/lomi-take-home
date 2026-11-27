@@ -1,4 +1,4 @@
-import { ReviewRequest } from "@doc-review/protocol/api";
+import { DocumentListQuery, ReviewRequest } from "@doc-review/protocol/api";
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -14,9 +14,9 @@ import {
 // The UI's entry points. Each runs on the server; the client bundle keeps only an RPC stub, so
 // the server-only imports above never reach the browser.
 
-export const listDocuments = createServerFn({ method: "GET" }).handler(() =>
-  listDocumentSummaries(),
-);
+export const listDocuments = createServerFn({ method: "GET" })
+  .validator(DocumentListQuery)
+  .handler(({ data }) => listDocumentSummaries(data));
 
 export const getDocument = createServerFn({ method: "GET" })
   .validator(

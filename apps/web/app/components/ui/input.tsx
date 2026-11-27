@@ -8,7 +8,7 @@ function Input({
   type,
   variant = "default",
   ...props
-}: React.ComponentProps<"input"> & { variant?: "default" | "code" }) {
+}: React.ComponentProps<"input"> & { variant?: "default" | "code" | "search" }) {
   return (
     <input
       type={type}
@@ -19,6 +19,8 @@ function Input({
         "file:mr-2 file:h-6 file:rounded-md file:border-0 file:bg-control file:px-2 file:text-xs file:font-medium file:text-foreground file:shadow-edge",
         type === "file" && "py-1.5 text-ui",
         variant === "code" && "font-mono tracking-normal",
+        // A toolbar search: room for a leading 16px glyph, 13px text, no native clear button.
+        variant === "search" && "pl-8 text-ui [&::-webkit-search-cancel-button]:appearance-none",
         className,
       )}
       {...props}

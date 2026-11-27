@@ -94,7 +94,10 @@ export const VersionDetail = z.strictObject({
 });
 export type VersionDetail = z.infer<typeof VersionDetail>;
 
-/** One row of `GET /documents`. Status, failure and progress are the current version's. */
+/**
+ * One row of `GET /documents`. Status, failure, file name, attempts and progress are the current
+ * version's.
+ */
 export const DocumentSummary = z.strictObject({
   id: z.string(),
   type: DocumentType,
@@ -102,10 +105,64 @@ export const DocumentSummary = z.strictObject({
   currentVersion: z.number().int().positive(),
   status: VersionStatus,
   failureReason: z.string().nullable(),
+  fileName: z.string(),
+  /** Extraction attempts started since the current version was last queued. */
+  attempts: z.number().int().nonnegative(),
   progress: Progress,
   createdAt: z.string(),
+  /** The latest of the current version's upload, requeue, extraction and review. */
+  updatedAt: z.string(),
 });
 export type DocumentSummary = z.infer<typeof DocumentSummary>;
+
+/**
+ * The list's tabs, by the current version: `progress` is queued or extracting, `review` is
+ * extracted with a pending value, `reviewed` is extracted with none.
+ */
+export const DocumentBucket = z.enum(["all", "review", "progress", "failed", "reviewed"]);
+export type DocumentBucket = z.infer<typeof DocumentBucket>;
+
+export const DocumentSort = z.enum(["updated", "title", "pending"]);
+export type DocumentSort = z.infer<typeof DocumentSort>;
+
+/** A whole number, given as a number or, from a query string, as its digits. */
+const WholeNumber = z.union([z.number(), z.string().regex(/^\d+$/).transform(Number)]);
+
+/**
+ * `GET /documents` query parameters, also the `listDocuments` input. Query-string values arrive
+ * as strings; a malformed or unknown parameter is rejected, not defaulted.
+ */
+export const DocumentListQuery = z.strictObject({
+  bucket: DocumentBucket.default("all"),
+  type: DocumentType.optional(),
+  /** Case-insensitive substring of the title or the current file name. Blank means none. */
+  q: z
+    .string()
+    .trim()
+    .max(200)
+    .transform((value) => (value === "" ? undefined : value))
+    .optional(),
+  /** `updated`: most recently changed first; `title`: A to Z; `pending`: most pending first. */
+  sort: DocumentSort.default("updated"),
+  /** Capped so the row offset stays a 32-bit integer; any page past the end is empty anyway. */
+  page: WholeNumber.pipe(z.number().int().min(1).max(1_000_000)).default(1),
+  pageSize: WholeNumber.pipe(z.number().int().min(1).max(100)).default(25),
+});
+export type DocumentListQuery = z.infer<typeof DocumentListQuery>;
+
+/**
+ * `GET /documents`. `total` counts the documents matching bucket, type and `q`; a page past the
+ * end has no items but the true total. `counts` holds every bucket under the same type and `q`,
+ * whichever bucket is selected.
+ */
+export const DocumentList = z.strictObject({
+  items: z.array(DocumentSummary),
+  total: z.number().int().nonnegative(),
+  page: z.number().int().positive(),
+  pageSize: z.number().int().positive(),
+  counts: z.record(DocumentBucket, z.number().int().nonnegative()),
+});
+export type DocumentList = z.infer<typeof DocumentList>;
 
 /**
  * `GET /documents/:id`. `version` is the current version unless `?version=N` asks for an older

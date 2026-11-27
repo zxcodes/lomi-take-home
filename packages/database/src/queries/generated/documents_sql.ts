@@ -160,48 +160,210 @@ export async function requeueFailedCurrentVersion(sql: Sql, args: RequeueFailedC
     };
 }
 
-export const listDocumentsQuery = `-- name: ListDocuments :many
+export const listDocumentPageQuery = `-- name: ListDocumentPage :many
+with search as (
+  select '%' || replace(replace(replace($6::text, '!', '!!'), '%', '!%'), '_', '!_') || '%'
+    as pattern
+)
 select
-  d.id,
-  d.type,
-  d.title,
-  d.created_at,
-  cv.id as version_id,
-  cv.version,
-  cv.status,
-  cv.failure_reason
-from documents d
-join lateral (
-  select v.id, v.version, v.status, v.failure_reason
-  from document_versions v
-  where v.document_id = d.id
-  order by v.version desc
-  limit 1
-) cv on true
-order by d.created_at desc, d.id`;
+  s.id,
+  s.type,
+  s.title,
+  s.created_at,
+  s.version,
+  s.status,
+  s.failure_reason,
+  s.file_name,
+  s.attempts,
+  s.updated_at,
+  s.total,
+  s.pending,
+  s.approved,
+  s.corrected,
+  s.carried_over,
+  s.gaps
+from document_summaries s
+cross join search
+where ($1::text = 'all' or s.bucket = $1::text)
+  and ($2::text is null or s.type = $2::text)
+  and (
+    search.pattern is null
+    or s.title ilike search.pattern escape '!'
+    or s.file_name ilike search.pattern escape '!'
+  )
+order by
+  case when $3::text = 'title' then lower(s.title) end,
+  case when $3::text = 'pending' then s.pending end desc,
+  s.updated_at desc,
+  s.id
+limit $5::integer
+offset $4::integer`;
 
-export interface ListDocumentsRow {
+export interface ListDocumentPageArgs {
+    bucket: string;
+    type: string | null;
+    sort: string;
+    pageOffset: number;
+    pageSize: number;
+    q: string | null;
+}
+
+export interface ListDocumentPageRow {
     id: string;
     type: string;
     title: string;
     createdAt: Date;
-    versionId: string;
     version: number;
     status: string;
     failureReason: string | null;
+    fileName: string;
+    attempts: number;
+    updatedAt: Date;
+    total: number;
+    pending: number;
+    approved: number;
+    corrected: number;
+    carriedOver: number;
+    gaps: number;
 }
 
-export async function listDocuments(sql: Sql): Promise<ListDocumentsRow[]> {
-    return (await sql.unsafe(listDocumentsQuery, []).values()).map(row => ({
+export async function listDocumentPage(sql: Sql, args: ListDocumentPageArgs): Promise<ListDocumentPageRow[]> {
+    return (await sql.unsafe(listDocumentPageQuery, [args.bucket, args.type, args.sort, args.pageOffset, args.pageSize, args.q], { prepare: true }).values()).map(row => ({
         id: row[0],
         type: row[1],
         title: row[2],
         createdAt: row[3],
-        versionId: row[4],
-        version: row[5],
-        status: row[6],
-        failureReason: row[7]
+        version: row[4],
+        status: row[5],
+        failureReason: row[6],
+        fileName: row[7],
+        attempts: row[8],
+        updatedAt: row[9],
+        total: row[10],
+        pending: row[11],
+        approved: row[12],
+        corrected: row[13],
+        carriedOver: row[14],
+        gaps: row[15]
     }));
+}
+
+export const countDocumentsQuery = `-- name: CountDocuments :one
+with search as (
+  select '%' || replace(replace(replace($2::text, '!', '!!'), '%', '!%'), '_', '!_') || '%'
+    as pattern
+)
+select
+  count(*)::integer as all_documents,
+  (count(*) filter (where s.bucket = 'review'))::integer as review,
+  (count(*) filter (where s.bucket = 'progress'))::integer as progress,
+  (count(*) filter (where s.bucket = 'failed'))::integer as failed,
+  (count(*) filter (where s.bucket = 'reviewed'))::integer as reviewed
+from document_summaries s
+cross join search
+where ($1::text is null or s.type = $1::text)
+  and (
+    search.pattern is null
+    or s.title ilike search.pattern escape '!'
+    or s.file_name ilike search.pattern escape '!'
+  )`;
+
+export interface CountDocumentsArgs {
+    type: string | null;
+    q: string | null;
+}
+
+export interface CountDocumentsRow {
+    allDocuments: number;
+    review: number;
+    progress: number;
+    failed: number;
+    reviewed: number;
+}
+
+export async function countDocuments(sql: Sql, args: CountDocumentsArgs): Promise<CountDocumentsRow | null> {
+    const rows = await sql.unsafe(countDocumentsQuery, [args.type, args.q], { prepare: true }).values();
+    if (rows.length !== 1) {
+        return null;
+    }
+    const row = rows[0]!;
+    return {
+        allDocuments: row[0],
+        review: row[1],
+        progress: row[2],
+        failed: row[3],
+        reviewed: row[4]
+    };
+}
+
+export const getDocumentSummaryQuery = `-- name: GetDocumentSummary :one
+select
+  id,
+  type,
+  title,
+  created_at,
+  version,
+  status,
+  failure_reason,
+  file_name,
+  attempts,
+  updated_at,
+  total,
+  pending,
+  approved,
+  corrected,
+  carried_over,
+  gaps
+from document_summaries
+where id = $1`;
+
+export interface GetDocumentSummaryArgs {
+    id: string;
+}
+
+export interface GetDocumentSummaryRow {
+    id: string;
+    type: string;
+    title: string;
+    createdAt: Date;
+    version: number;
+    status: string;
+    failureReason: string | null;
+    fileName: string;
+    attempts: number;
+    updatedAt: Date;
+    total: number;
+    pending: number;
+    approved: number;
+    corrected: number;
+    carriedOver: number;
+    gaps: number;
+}
+
+export async function getDocumentSummary(sql: Sql, args: GetDocumentSummaryArgs): Promise<GetDocumentSummaryRow | null> {
+    const rows = await sql.unsafe(getDocumentSummaryQuery, [args.id], { prepare: true }).values();
+    if (rows.length !== 1) {
+        return null;
+    }
+    const row = rows[0]!;
+    return {
+        id: row[0],
+        type: row[1],
+        title: row[2],
+        createdAt: row[3],
+        version: row[4],
+        status: row[5],
+        failureReason: row[6],
+        fileName: row[7],
+        attempts: row[8],
+        updatedAt: row[9],
+        total: row[10],
+        pending: row[11],
+        approved: row[12],
+        corrected: row[13],
+        carriedOver: row[14],
+        gaps: row[15]
+    };
 }
 
 export const getDocumentQuery = `-- name: GetDocument :one
@@ -347,20 +509,9 @@ export async function getVersionText(sql: Sql, args: GetVersionTextArgs): Promis
 }
 
 export const listVersionProgressQuery = `-- name: ListVersionProgress :many
-select
-  ev.version_id,
-  count(*)::integer as total,
-  (count(*) filter (where lr.decision is null))::integer as pending,
-  (count(*) filter (where lr.decision = 'approved' and lr.carried_from_review_id is null))::integer
-    as approved,
-  (count(*) filter (where lr.decision = 'corrected' and lr.carried_from_review_id is null))::integer
-    as corrected,
-  (count(*) filter (where lr.carried_from_review_id is not null))::integer as carried_over,
-  (count(*) filter (where ev.value is null))::integer as gaps
-from extracted_values ev
-left join reviews lr on lr.id = (select max(r.id) from reviews r where r.value_id = ev.id)
-where ev.version_id = any($1::uuid[])
-group by ev.version_id`;
+select version_id, total, pending, approved, corrected, carried_over, gaps
+from version_progress
+where version_id = any($1::uuid[])`;
 
 export interface ListVersionProgressArgs {
     versionIds: string[];
