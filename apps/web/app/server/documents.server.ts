@@ -1,0 +1,319 @@
+import type { QuerySql } from "@doc-review/database/client";
+import {
+  getDocument as getDocumentRow,
+  getVersionDetail,
+  getVersionText,
+  listDocuments as listDocumentRows,
+  listVersionProgress,
+  listVersions,
+  lockDocument,
+} from "@doc-review/database/queries/documents";
+import {
+  getValueDocumentId,
+  getValueForReview,
+  insertReview,
+  listVersionValues,
+  type ListVersionValuesRow,
+} from "@doc-review/database/queries/reviews";
+import { retryVersion } from "@doc-review/database/uploads";
+import { locateQuote } from "@doc-review/extraction/evidence";
+import {
+  StoredVersionStatus,
+  type DocumentDetail,
+  type DocumentSummary,
+  type ExtractionAccepted,
+  type Progress,
+  type ReviewRequest,
+  type ReviewView,
+  type ValueView,
+} from "@doc-review/protocol/api";
+import {
+  DocumentType,
+  FieldValueType,
+  ReviewState,
+  VersionStatus,
+} from "@doc-review/protocol/documents";
+import { EXPECTED_FIELDS } from "@doc-review/protocol/expected-fields";
+import { z } from "zod";
+
+import { ApiFailure } from "./api-error.server";
+import { sql } from "./db.server";
+import { enqueueExtraction } from "./queue.server";
+
+// Builds the contract's response objects from Postgres. Database text columns are parsed with
+// the protocol's enums here, the boundary where they become typed.
+
+const EMPTY_PROGRESS: Progress = {
+  total: 0,
+  pending: 0,
+  approved: 0,
+  corrected: 0,
+  carriedOver: 0,
+  gaps: 0,
+};
+
+async function progressByVersion(
+  db: QuerySql,
+  versionIds: string[],
+): Promise<Map<string, Progress>> {
+  const rows = await listVersionProgress(db, { versionIds });
+  return new Map(
+    rows.map((row) => [
+      row.versionId,
+      {
+        total: row.total,
+        pending: row.pending,
+        approved: row.approved,
+        corrected: row.corrected,
+        carriedOver: row.carriedOver,
+        gaps: row.gaps,
+      },
+    ]),
+  );
+}
+
+export async function listDocumentSummaries(): Promise<DocumentSummary[]> {
+  // One snapshot, so each row's progress belongs to the version the row names as current.
+  const { rows, progress } = await sql.begin(
+    "isolation level repeatable read read only",
+    async (tx) => {
+      const documents = await listDocumentRows(tx);
+      return {
+        rows: documents,
+        progress: await progressByVersion(
+          tx,
+          documents.map((row) => row.versionId),
+        ),
+      };
+    },
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    type: DocumentType.parse(row.type),
+    title: row.title,
+    currentVersion: row.version,
+    // The current version is never superseded, so this parse also guards that invariant.
+    status: VersionStatus.parse(row.status),
+    failureReason: row.failureReason,
+    progress: progress.get(row.versionId) ?? EMPTY_PROGRESS,
+    createdAt: row.createdAt.toISOString(),
+  }));
+}
+
+/** The document with the current version, or version `version` when given. */
+export async function getDocumentDetail(
+  documentId: string,
+  version: number | undefined,
+): Promise<DocumentDetail> {
+  // One snapshot, so the versions, values and progress agree with each other.
+  return sql.begin("isolation level repeatable read read only", (tx) =>
+    readDocumentDetail(tx, documentId, version),
+  );
+}
+
+async function readDocumentDetail(
+  db: QuerySql,
+  documentId: string,
+  version: number | undefined,
+): Promise<DocumentDetail> {
+  const document = await getDocumentRow(db, { id: documentId });
+  if (document === null) throw new ApiFailure("not_found", `No document ${documentId}.`);
+  const versions = await listVersions(db, { documentId });
+  const current = versions.at(-1);
+  // Unreachable: a document is created together with its first version.
+  if (current === undefined) throw new Error(`Document ${documentId} has no versions`);
+  const requested =
+    version === undefined ? current : versions.find((row) => row.version === version);
+  if (requested === undefined) {
+    throw new ApiFailure("not_found", `Document ${documentId} has no version ${version}.`);
+  }
+  const detail = await getVersionDetail(db, { id: requested.id });
+  // Unreachable: the version was just listed and versions are never deleted.
+  if (detail === null) throw new Error(`Version ${requested.id} vanished`);
+  const type = DocumentType.parse(document.type);
+  const [values, progress] = await Promise.all([
+    valueViews(db, requested.id, detail.parsedText),
+    progressByVersion(db, [current.id, requested.id]),
+  ]);
+
+  return {
+    id: document.id,
+    type,
+    title: document.title,
+    currentVersion: current.version,
+    status: VersionStatus.parse(current.status),
+    failureReason: current.failureReason,
+    progress: progress.get(current.id) ?? EMPTY_PROGRESS,
+    createdAt: document.createdAt.toISOString(),
+    versions: versions.map((row) => ({
+      version: row.version,
+      status: StoredVersionStatus.parse(row.status),
+      fileName: row.fileName,
+      createdAt: row.createdAt.toISOString(),
+    })),
+    version: {
+      id: detail.id,
+      version: detail.version,
+      isCurrent: detail.id === current.id,
+      status: StoredVersionStatus.parse(detail.status),
+      failureReason: detail.failureReason,
+      fileName: detail.fileName,
+      parsedText: detail.parsedText,
+      carriedFromVersion: detail.carriedFromVersion,
+      attempts: detail.attempts,
+      values: inExpectedOrder(type, values),
+      progress: progress.get(detail.id) ?? EMPTY_PROGRESS,
+      createdAt: detail.createdAt.toISOString(),
+      extractedAt: detail.extractedAt?.toISOString() ?? null,
+    },
+  };
+}
+
+/** The current version's progress. */
+export async function getDocumentProgress(documentId: string): Promise<Progress> {
+  const versions = await listVersions(sql, { documentId });
+  const current = versions.at(-1);
+  if (current === undefined) throw new ApiFailure("not_found", `No document ${documentId}.`);
+  const progress = await progressByVersion(sql, [current.id]);
+  return progress.get(current.id) ?? EMPTY_PROGRESS;
+}
+
+/** Requeues a failed current version and hands it to the worker. */
+export async function retryExtraction(documentId: string): Promise<ExtractionAccepted> {
+  const queued = await retryVersion(sql, { documentId });
+  if (queued === null) {
+    const document = await getDocumentRow(sql, { id: documentId });
+    if (document === null) throw new ApiFailure("not_found", `No document ${documentId}.`);
+    throw new ApiFailure("conflict", "Only a failed current version can be retried.");
+  }
+  await enqueueExtraction(queued.versionId);
+  return { id: documentId, version: queued.version, status: "queued" };
+}
+
+const ValueId = z.uuid();
+
+/**
+ * Appends a review to a value of the document's current, extracted version. Older versions are
+ * read-only, and a version still extracting has nothing final to review.
+ */
+export async function reviewValue(valueId: string, review: ReviewRequest): Promise<ValueView> {
+  // Value ids are uuids; anything else cannot name a value, and Postgres would reject the cast.
+  if (!ValueId.safeParse(valueId).success) {
+    throw new ApiFailure("not_found", `No value ${valueId}.`);
+  }
+  const versionId = await sql.begin(async (tx) => {
+    const owner = await getValueDocumentId(tx, { id: valueId });
+    if (owner === null) throw new ApiFailure("not_found", `No value ${valueId}.`);
+    // The same lock a new version takes: the value's version cannot stop being current
+    // between the check below and the insert.
+    await lockDocument(tx, { id: owner.documentId });
+    const target = await getValueForReview(tx, { id: valueId });
+    if (target === null) throw new ApiFailure("not_found", `No value ${valueId}.`);
+    if (!target.isCurrent) {
+      throw new ApiFailure(
+        "conflict",
+        "This value belongs to an older version, which is read-only. Review the current version.",
+      );
+    }
+    if (target.status !== "extracted") {
+      throw new ApiFailure("conflict", "Values can be reviewed once extraction has finished.");
+    }
+    await insertReview(tx, {
+      valueId,
+      decision: review.decision,
+      correctedValue: review.decision === "corrected" ? review.correctedValue : null,
+      note: review.note ?? null,
+    });
+    return target.versionId;
+  });
+  const text = await getVersionText(sql, { id: versionId });
+  const views = await valueViews(sql, versionId, text?.parsedText ?? null);
+  const view = views.find((value) => value.id === valueId);
+  // Unreachable: the value was just reviewed and values are never deleted.
+  if (view === undefined) throw new Error(`Value ${valueId} vanished`);
+  return view;
+}
+
+async function valueViews(
+  db: QuerySql,
+  versionId: string,
+  parsedText: string | null,
+): Promise<ValueView[]> {
+  const rows = await listVersionValues(db, { versionId });
+  return rows.map((row) => valueView(row, parsedText));
+}
+
+function valueView(row: ListVersionValuesRow, parsedText: string | null): ValueView {
+  return {
+    id: row.id,
+    field: row.field,
+    valueType: FieldValueType.parse(row.valueType),
+    value: row.value,
+    quote: row.quote,
+    quoteSpan:
+      parsedText !== null && row.quote !== null ? locateQuote(parsedText, row.quote) : null,
+    gapReason: row.gapReason,
+    rejectedQuote: row.rejectedQuote,
+    review: reviewView({
+      decision: row.reviewDecision,
+      correctedValue: row.reviewCorrectedValue,
+      note: row.reviewNote,
+      carriedFromReviewId: row.reviewCarriedFromReviewId,
+      createdAt: row.reviewCreatedAt,
+    }),
+    previous:
+      row.previousVersion === null
+        ? null
+        : {
+            version: row.previousVersion,
+            value: row.previousValue,
+            quote: row.previousQuote,
+            gapReason: row.previousGapReason,
+            review: reviewView({
+              decision: row.previousReviewDecision,
+              correctedValue: row.previousReviewCorrectedValue,
+              note: row.previousReviewNote,
+              carriedFromReviewId: row.previousReviewCarriedFromReviewId,
+              createdAt: row.previousReviewCreatedAt,
+            }),
+          },
+  };
+}
+
+type LatestReview = {
+  decision: string | null;
+  correctedValue: string | null;
+  note: string | null;
+  carriedFromReviewId: string | null;
+  createdAt: Date | null;
+};
+
+function reviewView(review: LatestReview): ReviewView {
+  if (review.decision === null) {
+    return {
+      state: "pending",
+      correctedValue: null,
+      note: null,
+      carriedOver: false,
+      reviewedAt: null,
+    };
+  }
+  return {
+    state: ReviewState.parse(review.decision),
+    correctedValue: review.correctedValue,
+    note: review.note,
+    carriedOver: review.carriedFromReviewId !== null,
+    reviewedAt: review.createdAt?.toISOString() ?? null,
+  };
+}
+
+/** Expected fields first, in the type's order; any other stored field after, by name. */
+function inExpectedOrder(type: DocumentType, values: ValueView[]): ValueView[] {
+  const order = new Map<string, number>(
+    EXPECTED_FIELDS[type].map((field, index) => [field.field, index]),
+  );
+  const rank = (field: string) => order.get(field) ?? order.size;
+  return [...values].sort(
+    (left, right) => rank(left.field) - rank(right.field) || left.field.localeCompare(right.field),
+  );
+}
