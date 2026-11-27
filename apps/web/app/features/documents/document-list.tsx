@@ -149,8 +149,9 @@ function ListToolbar({ list, search }: { list: DocumentList; search: DocumentLis
           {DocumentBucket.options.map((bucket) => (
             <TabsTrigger key={bucket} value={bucket}>
               {BUCKET_LABEL[bucket]}
-              {/* A fixed slot: the tab keeps its width while the count changes. */}
-              <span className="inline-block min-w-5 text-left text-xs text-faint-foreground tabular-nums">
+              {/* Natural width, so every tab has the same padding around its count. Tabular
+                  digits keep the width steady unless the number of digits changes. */}
+              <span className="text-xs text-faint-foreground tabular-nums">
                 {list.counts[bucket]}
               </span>
             </TabsTrigger>

@@ -34,7 +34,7 @@ export function DocumentListSkeleton() {
               className="inline-flex h-6.5 items-center gap-1.5 px-2.5 text-ui font-medium text-muted-foreground"
             >
               {label}
-              <span className="inline-block min-w-5 text-xs text-faint-foreground">–</span>
+              <span className="text-xs text-faint-foreground tabular-nums">0</span>
             </span>
           ))}
         </div>
