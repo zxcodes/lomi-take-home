@@ -86,9 +86,10 @@ wrappers.
 
 ## Database and SQLC
 
-- `dbmate` owns migrations: `pnpm db:new <name>`; never rewrite an applied migration. Migrations
-  apply through the compose `migrate` service; regenerate `db/schema.sql` with
-  `pnpm db:migrate` against the compose Postgres. Never edit it by hand.
+- `dbmate` owns migrations: `pnpm db:new <name>`, run in the pinned compose dbmate image; never
+  rewrite an applied migration. Migrations apply through the compose `migrate` service;
+  `pnpm db:migrate` runs it, then regenerates `db/schema.sql` with the same image's pg_dump, never
+  the host's. Never edit it by hand.
 - Every new or changed query is a named SQLC query with generated types. Run `pnpm sqlgen`
   twice; the second run must leave no diff. It fails on any sqlc other than the pinned version.
 - Never edit generated files. Keep generated queries out of browser code.

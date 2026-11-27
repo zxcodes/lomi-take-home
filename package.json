@@ -5,8 +5,8 @@
   "scripts": {
     "build": "turbo run build",
     "check": "oxfmt && turbo run lint lint:root -- --deny-warnings && node scripts/check-lint-suppressions.ts",
-    "db:migrate": "dbmate --env-file .env migrate",
-    "db:new": "dbmate new",
+    "db:migrate": "docker compose run --rm migrate && docker compose run --rm --no-deps --user \"$(id -u):$(id -g)\" --volume ./db:/host-db migrate --schema-file /host-db/schema.sql dump",
+    "db:new": "docker compose run --rm --no-deps --user \"$(id -u):$(id -g)\" --volume ./db:/host-db migrate --migrations-dir /host-db/migrations new",
     "dev": "turbo run dev",
     "format": "oxfmt",
     "knip": "knip",
@@ -23,7 +23,6 @@
     "@oxlint/plugins": "1.94.0",
     "@shadcn/lint": "0.2.5",
     "@types/node": "^26.6.6",
-    "dbmate": "2.38.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "husky": "^9.1.7",
     "knip": "6.47.0",
