@@ -1,0 +1,51 @@
+{
+  "name": "doc-review",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "turbo run build",
+    "check": "oxfmt && turbo run lint lint:root -- --deny-warnings && node scripts/check-lint-suppressions.ts",
+    "db:migrate": "dbmate --env-file .env migrate",
+    "db:new": "dbmate new",
+    "dev": "turbo run dev",
+    "format": "oxfmt",
+    "knip": "knip",
+    "lint": "turbo run lint lint:root",
+    "lint:root": "oxlint --ignore-pattern 'apps/**' --ignore-pattern 'packages/**'",
+    "prepare": "husky",
+    "sqlgen": "node scripts/sqlgen.ts",
+    "start": "turbo run start",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck typecheck:root",
+    "typecheck:root": "tsrs -p tsconfig.tooling.json"
+  },
+  "devDependencies": {
+    "@oxlint/plugins": "1.94.0",
+    "@shadcn/lint": "0.2.5",
+    "@types/node": "^26.6.6",
+    "dbmate": "2.38.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "husky": "^9.1.7",
+    "knip": "6.47.0",
+    "oxfmt": "^0.79.0",
+    "oxlint": "1.94.0",
+    "oxlint-plugin-react-doctor": "^0.9.23",
+    "oxlint-tailwindcss": "1.17.2",
+    "tsrs": "7.1.0-beta.tsrs4",
+    "turbo": "2.11.13",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1",
+    "zod": "^4.6.7"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.23.0",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": "24.21.0"
+  },
+  "packageManager": "pnpm@12.23.0"
+}

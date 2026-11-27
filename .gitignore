@@ -1,0 +1,13 @@
+node_modules/
+.turbo/
+.env*
+!.env.example
+dist/
+.output/
+.tanstack/
+.tsbuild/
+*.tsbuildinfo
+coverage/
+.mocks/
+*.log
+.DS_Store

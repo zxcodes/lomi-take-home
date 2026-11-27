@@ -1,0 +1,15 @@
+{
+  "name": "@doc-review/protocol",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./documents": "./src/documents.ts"
+  },
+  "scripts": {
+    "lint": "oxlint -c ../../oxlint.config.ts",
+    "typecheck": "tsrs -b"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

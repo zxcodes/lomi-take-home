@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "lib": ["ESNext"],
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["*.config.ts", "scripts/**/*.ts", "tools/**/*.ts"]
+}

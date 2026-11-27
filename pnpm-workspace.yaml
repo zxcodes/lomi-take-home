@@ -1,0 +1,6 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Minutes: a release must be a day old before it can be installed.
+minimumReleaseAge: 1440
