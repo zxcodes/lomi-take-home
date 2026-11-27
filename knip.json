@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/**/*.ts"],
+      "project": ["scripts/**/*.ts", "tools/**/*.ts"]
+    },
+    "packages/protocol": {
+      "project": ["src/**/*.ts"]
+    }
+  },
+  "ignore": ["tools/oxlint/anti-slop/**", "packages/database/src/queries/generated/**"],
+  "ignoreBinaries": ["sqlc"]
+}

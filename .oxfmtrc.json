@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "semi": true,
+  "singleQuote": false,
+  "sortImports": {},
+  "trailingComma": "all",
+  "ignorePatterns": [
+    "fixtures/**",
+    "tools/oxlint/anti-slop/**",
+    "**/routeTree.gen.ts",
+    "**/.output/**",
+    "**/dist/**",
+    "**/.tsbuild/**",
+    "packages/database/src/queries/generated/**",
+    "pnpm-lock.yaml"
+  ]
+}
