@@ -1,6 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "lib": ["ES2024"], "rootDir": "src", "types": ["node"] },
-  "include": ["src/**/*.ts"],
-  "references": [{ "path": "../../packages/database" }]
+  "compilerOptions": { "lib": ["ES2024"], "rootDir": ".", "types": ["node"] },
+  "include": ["src/**/*.ts", "test/**/*.ts"],
+  "references": [
+    { "path": "../../packages/database" },
+    { "path": "../../packages/protocol" },
+    { "path": "../../packages/extraction" }
+  ]
 }

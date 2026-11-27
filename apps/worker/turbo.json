@@ -11,6 +11,19 @@
     },
     "start": {
       // Turbo's strict env mode hides undeclared variables from tasks; the worker reads these.
+      "passThroughEnv": ["DATABASE_URL", "REDIS_URL", "OPENROUTER_API_KEY", "EXTRACTION_MODEL"]
+    },
+    "test": {
+      // The core tests run against the live compose Postgres and Redis: a cached pass would
+      // replay even with them down, so they always run. They apply the migrations and read the
+      // fixture PDFs at the repo root.
+      "cache": false,
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/vitest.config.ts",
+        "$TURBO_ROOT$/db/migrations/**",
+        "$TURBO_ROOT$/fixtures/**"
+      ],
       "passThroughEnv": ["DATABASE_URL", "REDIS_URL"]
     }
   }

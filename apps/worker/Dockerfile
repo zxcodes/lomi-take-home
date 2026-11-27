@@ -24,7 +24,9 @@ RUN pnpm turbo run build --filter=@doc-review/worker
 
 FROM node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
 WORKDIR /app
-# The bundle inlines every dependency; it needs no node_modules and no workspace source.
-COPY --from=build /repo/apps/worker/dist ./dist
+# The bundles (worker and seed) inline every dependency; they need no node_modules and no
+# workspace source. The repo layout is kept so the seed finds fixtures/ where it does locally.
+COPY --from=build /repo/apps/worker/dist ./apps/worker/dist
+COPY fixtures ./fixtures
 USER node
-CMD ["node", "dist/main.js"]
+CMD ["node", "apps/worker/dist/main.js"]
