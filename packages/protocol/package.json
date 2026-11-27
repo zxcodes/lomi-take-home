@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./api": "./src/api.ts",
     "./documents": "./src/documents.ts",
     "./expected-fields": "./src/expected-fields.ts",
     "./extraction-queue": "./src/extraction-queue.ts"
