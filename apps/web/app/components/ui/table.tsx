@@ -117,7 +117,7 @@ function TableSortButton({
       data-slot="table-sort-button"
       data-active={active}
       className={cn(
-        "-mx-1 inline-flex h-6 cursor-pointer items-center gap-1 rounded-sm px-1 transition-colors duration-150 ease-out outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
+        "-mx-1 inline-flex h-6 cursor-pointer items-center gap-1 rounded-sm px-1 transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
         className,
       )}
       {...props}

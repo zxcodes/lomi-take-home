@@ -23,7 +23,7 @@ export function isExtractionRunning(status: StoredVersionStatus): boolean {
 }
 
 /** The page sizes the footer offers. */
-export const PAGE_SIZES = [10, 25, 50] as const;
+export const PAGE_SIZES = [15, 30, 50] as const;
 
 /**
  * The list's state, kept in the URL of `/`. Every value falls back to its default instead of
@@ -43,8 +43,8 @@ export const DocumentListSearch = z.object({
   page: z.number().int().min(1).max(1_000_000).default(1).catch(1),
   pageSize: z
     .union([z.literal(PAGE_SIZES[0]), z.literal(PAGE_SIZES[1]), z.literal(PAGE_SIZES[2])])
-    .default(25)
-    .catch(25),
+    .default(15)
+    .catch(15),
 });
 export type DocumentListSearch = z.infer<typeof DocumentListSearch>;
 
@@ -53,7 +53,7 @@ export const DEFAULT_LIST_SEARCH = {
   bucket: "all",
   sort: "updated",
   page: 1,
-  pageSize: 25,
+  pageSize: 15,
 } as const satisfies Partial<DocumentListSearch>;
 
 /** The last page that has rows; 1 when nothing matches. */

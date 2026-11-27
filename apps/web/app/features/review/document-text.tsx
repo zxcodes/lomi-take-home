@@ -43,12 +43,11 @@ function segment(text: string, values: readonly ValueView[]): Segment[] {
 const MARK_BOX = "-mx-1 inline-block px-1 align-baseline leading-4.5";
 
 const MARK_CLASS = {
-  pending:
-    "cursor-pointer rounded-mark bg-mark outline-none focus-visible:outline-2 focus-visible:outline-ring",
+  pending: "cursor-pointer rounded-mark bg-mark focus-visible:outline-2 focus-visible:outline-ring",
   reviewed:
-    "cursor-pointer rounded-mark bg-mark-reviewed outline-none focus-visible:outline-2 focus-visible:outline-ring",
+    "cursor-pointer rounded-mark bg-mark-reviewed focus-visible:outline-2 focus-visible:outline-ring",
   selected:
-    "cursor-pointer rounded-mark bg-mark-strong ring-[1.5px] ring-mark-ring outline-none focus-visible:outline-2 focus-visible:outline-ring",
+    "cursor-pointer rounded-mark bg-mark-strong ring-[1.5px] ring-mark-ring focus-visible:outline-2 focus-visible:outline-ring",
 } as const;
 
 /**

@@ -21,7 +21,7 @@ function NativeSelect({ className, size = "default", ...props }: NativeSelectPro
       <select
         data-slot="native-select"
         data-size={size}
-        className="h-9 w-full min-w-0 cursor-pointer appearance-none rounded-lg border-0 bg-surface-sunken py-0 pr-8 pl-2.5 text-sm shadow-inset transition-shadow duration-150 ease-out outline-none select-none hover:shadow-inset-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:outline-2 aria-invalid:outline-destructive data-[size=sm]:h-8"
+        className="h-9 w-full min-w-0 cursor-pointer appearance-none rounded-lg border-0 bg-surface-sunken py-0 pr-8 pl-2.5 text-sm shadow-inset transition-shadow duration-150 ease-out select-none hover:shadow-inset-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:outline-2 aria-invalid:outline-destructive data-[size=sm]:h-8"
         {...props}
       />
       <HugeiconsIcon

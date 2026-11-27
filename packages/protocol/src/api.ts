@@ -146,7 +146,7 @@ export const DocumentListQuery = z.strictObject({
   sort: DocumentSort.default("updated"),
   /** Capped so the row offset stays a 32-bit integer; any page past the end is empty anyway. */
   page: WholeNumber.pipe(z.number().int().min(1).max(1_000_000)).default(1),
-  pageSize: WholeNumber.pipe(z.number().int().min(1).max(100)).default(25),
+  pageSize: WholeNumber.pipe(z.number().int().min(1).max(100)).default(15),
 });
 export type DocumentListQuery = z.infer<typeof DocumentListQuery>;
 

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 // Anatomy from DESIGN.md: 36px default, 10px radius, brand fill with a top sheen for the one
 // primary action, a hairline-edged neutral for secondary actions, ghost for quiet ones.
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border-0 text-sm font-medium whitespace-nowrap transition-[background-color,box-shadow] duration-150 ease-out outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring active:scale-98 disabled:pointer-events-none disabled:opacity-50 aria-invalid:outline-2 aria-invalid:outline-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border-0 text-sm font-medium whitespace-nowrap transition-[background-color,box-shadow] duration-150 ease-out select-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring active:scale-98 disabled:pointer-events-none disabled:opacity-50 aria-invalid:outline-2 aria-invalid:outline-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

@@ -28,7 +28,7 @@ export function WorkspaceHead({
     <div className="flex min-h-8 min-w-0 flex-wrap items-center gap-3">
       <Link
         to="/"
-        className="inline-flex shrink-0 items-center gap-1 rounded-sm text-ui text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+        className="inline-flex shrink-0 items-center gap-1 rounded-sm text-ui text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
       >
         <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={1.75} className="size-4" />
         Documents

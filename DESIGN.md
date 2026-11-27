@@ -82,7 +82,7 @@ to page 1.
   "N carried over" and toned "N gaps"; failed shows the stored reason in danger; extracting
   "Attempt N of 3"; queued "Waiting for a worker". Updated is relative ("9 min ago") from a
   clock in loader and query data, with the UTC time as its title.
-- Footer, 48px: "1–25 of 59", Rows 10/25/50, "Page X of Y", previous/next icon buttons.
+- Footer, 48px: "1–15 of 59", Rows 15/30/50 (15 by default), "Page X of Y", previous/next icon buttons.
 - States: route skeleton (same header, tab labels with "–", eight bone rows); "No documents
   yet" with Upload (no toolbar); "No documents match" with Clear filters; while a new page or
   filter loads, the previous rows stay, dimmed (`aria-busy`); a page past the end moves to the
