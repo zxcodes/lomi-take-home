@@ -27,9 +27,11 @@ services:
       retries: 30
 
   redis:
-    # Delivery only: no persistence configured, losing its data loses only job ids.
+    # Delivery only: persistence is off, so a restart empties it. Losing its data loses only
+    # job ids; the worker's sweeper re-enqueues from Postgres.
     image: redis:8.12.0-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
     restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
     ports:
       - "127.0.0.1:63790:6379"
     healthcheck:

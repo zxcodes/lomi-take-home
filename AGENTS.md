@@ -2,7 +2,7 @@
 
 ## Brief and scope
 
-- `README.md` is the brief. Its deadline, required behaviours and evaluation notes bind every
+- `docs/brief.md` is the brief. Its deadline, required behaviours and evaluation notes bind every
   change. The owner's architecture diagram is `docs/arch-tldraw.png`.
 - A smaller thing done well beats everything half-done. Cut scope deliberately, and record each
   cut and its reason for the README's "What you cut" section in the change that makes it.
