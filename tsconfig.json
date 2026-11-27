@@ -1,4 +1,10 @@
 {
   "files": [],
-  "references": [{ "path": "./packages/protocol" }, { "path": "./tsconfig.tooling.json" }]
+  "references": [
+    { "path": "./packages/protocol" },
+    { "path": "./packages/database" },
+    { "path": "./apps/worker" },
+    { "path": "./apps/web" },
+    { "path": "./tsconfig.tooling.json" }
+  ]
 }

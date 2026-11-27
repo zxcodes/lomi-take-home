@@ -7,6 +7,25 @@
     },
     "packages/protocol": {
       "project": ["src/**/*.ts"]
+    },
+    "packages/database": {
+      "project": ["src/**/*.ts"]
+    },
+    "apps/worker": {
+      "project": ["src/**/*.ts"]
+    },
+    "apps/web": {
+      "entry": [
+        "app/router.tsx",
+        "app/routes/**/*.{ts,tsx}",
+        "app/env.server.ts",
+        "app/styles.css"
+      ],
+      "project": ["app/**/*.{ts,tsx,css}"],
+      "ignoreIssues": {
+        "app/routeTree.gen.ts": ["types"],
+        "app/components/ui/**": ["exports"]
+      }
     }
   },
   "ignore": ["tools/oxlint/anti-slop/**", "packages/database/src/queries/generated/**"],

@@ -1,0 +1,12 @@
+**/node_modules
+**/.turbo
+**/.tsbuild
+**/dist
+**/.output
+**/.tanstack
+**/coverage
+**/*.log
+.git
+.env*
+.mocks
+.DS_Store
