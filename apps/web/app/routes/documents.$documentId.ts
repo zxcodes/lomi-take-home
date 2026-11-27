@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
-import { ApiFailure, respond } from "@/server/api-error.server";
+import { ApiFailure, methodNotAllowed, respond } from "@/server/api-error.server";
 import { getDocumentDetail } from "@/server/documents.server";
 
 const VersionParam = z
@@ -14,6 +14,7 @@ const VersionParam = z
 export const Route = createFileRoute("/documents/$documentId")({
   server: {
     handlers: {
+      ANY: methodNotAllowed("GET"),
       GET: ({ request, params }) =>
         respond(async () => {
           const raw = new URL(request.url).searchParams.get("version") ?? undefined;

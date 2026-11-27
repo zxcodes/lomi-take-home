@@ -2,12 +2,13 @@ import { ReviewRequest } from "@doc-review/protocol/api";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
-import { ApiFailure, respond } from "@/server/api-error.server";
+import { ApiFailure, methodNotAllowed, respond } from "@/server/api-error.server";
 import { reviewValue } from "@/server/documents.server";
 
 export const Route = createFileRoute("/values/$valueId/review")({
   server: {
     handlers: {
+      ANY: methodNotAllowed("POST"),
       POST: ({ request, params }) =>
         respond(async () => {
           const body = await request.json().catch(() => {

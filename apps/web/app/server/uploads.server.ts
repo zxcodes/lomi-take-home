@@ -82,7 +82,8 @@ export async function uploadDocument(request: Request): Promise<ExtractionAccept
   const queued = await createDocument(sql, {
     id,
     type: type.data,
-    title: title.data ?? pdf.fileName,
+    // The file name may be longer than a title may be.
+    title: title.data ?? pdf.fileName.slice(0, 200),
     fileName: pdf.fileName,
     pdf: pdf.bytes,
   });

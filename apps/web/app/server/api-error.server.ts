@@ -31,6 +31,11 @@ export async function respond(handler: () => Promise<Response>): Promise<Respons
     return await handler();
   } catch (error) {
     if (error instanceof ApiFailure) return errorResponse(error.code, error.message);
+    // Postgres cannot store or compare text with a NUL character (SQLSTATE 22021). That is the
+    // caller's input, wherever it arrived (an id, a value, a note), not a server fault.
+    if (error instanceof Error && "code" in error && error.code === "22021") {
+      return errorResponse("invalid_request", "Text cannot contain NUL characters.");
+    }
     console.error(
       JSON.stringify({
         event: "request_failed",
@@ -39,4 +44,12 @@ export async function respond(handler: () => Promise<Response>): Promise<Respons
     );
     return errorResponse("internal", "Something went wrong on the server. Try again.");
   }
+}
+
+/** For a route's `ANY` handler: a method the route does not serve is a 405, not a page. */
+export function methodNotAllowed(allow: string): () => Response {
+  return () => {
+    const body: ApiError = { error: { code: "invalid_request", message: `Use ${allow}.` } };
+    return Response.json(body, { status: 405, headers: { allow } });
+  };
 }

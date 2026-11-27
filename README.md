@@ -132,6 +132,9 @@ What follows from that:
 - **Failure is a state**: model errors, timeouts and invalid output fail the attempt with the
   prompt and raw response stored, and retry up to three attempts. A PDF that cannot be parsed
   fails at once, since the same bytes cannot do better. Retry resets the count.
+- **An incomplete answer is a failure, not a finding.** If the model leaves expected fields out
+  of its reply, the attempt fails and is retried; storing it would turn a model hiccup into gaps
+  a reviewer might confirm. A field the model returns as null with a reason is a real gap.
 - **Postgres down**: nothing can be claimed or committed; the worker's health check goes stale
   and it resumes when Postgres returns.
 
@@ -164,8 +167,8 @@ What follows from that:
 
 ## Tests
 
-`pnpm test` runs 47 tests. The 29 in `packages/extraction` cover normalisation, the evidence
-check and the carry-over decision on the fixture PDFs. The 18 in `apps/worker` run the real
+`pnpm test` runs 50 tests. The 29 in `packages/extraction` cover normalisation, the evidence
+check and the carry-over decision on the fixture PDFs. The 21 in `apps/worker` run the real
 pipeline against the compose Postgres and Redis with only the model call faked, each file in its
 own throwaway database:
 

@@ -165,4 +165,22 @@ describe("a failure is a state with its prompt and raw response kept", () => {
     const total = (await valueRows(db.sql, versionId)).find((row) => row.field === "total_amount");
     expect(total).toMatchObject({ value: null, rejected_quote: "Total Due: $9,999.00" });
   });
+
+  it("retries an answer that leaves fields out instead of storing it as gaps", async () => {
+    const { versionId } = await seedInvoice(db.sql);
+    const partial = INVOICE_V1_ANSWERS.filter((entry) => entry.field !== "total_amount");
+    const outcome = await extractVersion(
+      testDeps(
+        db.sql,
+        fakeModel(() => partial),
+      ),
+      versionId,
+    );
+    expect(outcome).toBe("failed");
+    expect(await valueRows(db.sql, versionId)).toHaveLength(0);
+    const [attempt] = await attemptRows(db.sql, versionId);
+    expect(attempt?.error).toContain("4 of 5 expected fields (missing: total_amount)");
+    expect(attempt?.raw_response).toContain("invoice_number");
+    expect((await versionRow(db.sql, versionId)).status).toBe("queued");
+  });
 });

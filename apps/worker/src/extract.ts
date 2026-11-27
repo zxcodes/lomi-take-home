@@ -226,6 +226,19 @@ export async function extractVersion(
     const parsed = parseModelOutput(raw);
     if (!parsed.ok) return await fail("retryable", parsed.error, raw);
 
+    // The prompt asks for every field, with null where the document has none. An answer that
+    // leaves fields out is an incomplete reply, not a finding: storing it would turn a model
+    // hiccup into gaps a reviewer might confirm. It is retried like any other bad output.
+    const returned = new Set(parsed.output.fields.map((entry) => entry.field));
+    const missing = expected.filter((field) => !returned.has(field.field));
+    if (missing.length > 0) {
+      return await fail(
+        "retryable",
+        `The model returned ${expected.length - missing.length} of ${expected.length} expected fields (missing: ${missing.map((field) => field.field).join(", ")}).`,
+        raw,
+      );
+    }
+
     const results = validateModelOutput(expected, parsed.output, text);
     const written = await commitExtraction(deps.sql, lease, {
       results,

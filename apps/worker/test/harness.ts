@@ -6,6 +6,7 @@ import { createPostgresClient } from "@doc-review/database/client";
 import { createDocument } from "@doc-review/database/uploads";
 import type { ModelFieldOutput } from "@doc-review/extraction/model-output";
 import type { ExtractionPrompt } from "@doc-review/extraction/prompt";
+import { EXPECTED_FIELDS } from "@doc-review/protocol/expected-fields";
 import { Redis } from "ioredis";
 import { z } from "zod";
 
@@ -172,8 +173,16 @@ const INVOICE_V2_ANSWERS: readonly ModelFieldOutput[] = [
 export function invoiceAnswers(prompt: ExtractionPrompt): readonly ModelFieldOutput[] {
   if (prompt.user.includes("Due Date: 2025-11-13")) return INVOICE_V2_ANSWERS;
   if (prompt.user.includes("Invoice Number: INV-2025-0847")) return INVOICE_V1_ANSWERS;
-  // Other documents: no answers, so every field is a gap.
-  return [];
+  // Other documents: a complete answer that finds nothing, so every field is a gap. Fields of
+  // other document types are ignored by validation.
+  return Object.values(EXPECTED_FIELDS)
+    .flat()
+    .map((expected) => ({
+      field: expected.field,
+      value: null,
+      quote: null,
+      reason: "Not stated in the document.",
+    }));
 }
 
 /** A fake model that answers from `answers` as JSON text, the way the real call returns. */
