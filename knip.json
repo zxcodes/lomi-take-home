@@ -2,41 +2,22 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": [
-        "scripts/**/*.ts"
-      ],
-      "project": [
-        "scripts/**/*.ts",
-        "tools/**/*.ts"
-      ]
+      "entry": ["scripts/**/*.ts"],
+      "project": ["scripts/**/*.ts", "tools/**/*.ts"]
     },
     "packages/protocol": {
-      "project": [
-        "src/**/*.ts"
-      ]
+      "project": ["src/**/*.ts"]
     },
     "packages/database": {
-      "project": [
-        "src/**/*.ts"
-      ]
+      "project": ["src/**/*.ts"]
     },
     "packages/extraction": {
-      "entry": [
-        "test/**/*.test.ts"
-      ],
-      "project": [
-        "src/**/*.ts",
-        "test/**/*.ts"
-      ]
+      "entry": ["test/**/*.test.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts"]
     },
     "apps/worker": {
-      "entry": [
-        "test/**/*.test.ts"
-      ],
-      "project": [
-        "src/**/*.ts",
-        "test/**/*.ts"
-      ]
+      "entry": ["test/**/*.test.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts"]
     },
     "apps/web": {
       "entry": [
@@ -45,23 +26,13 @@
         "app/env.server.ts",
         "app/styles.css"
       ],
-      "project": [
-        "app/**/*.{ts,tsx,css}"
-      ],
+      "project": ["app/**/*.{ts,tsx,css}"],
       "ignoreIssues": {
-        "app/routeTree.gen.ts": [
-          "types"
-        ],
-        "app/components/ui/**": [
-          "exports"
-        ]
+        "app/routeTree.gen.ts": ["types"],
+        "app/components/ui/**": ["exports"]
       }
     }
   },
-  "ignore": [
-    "tools/oxlint/anti-slop/**"
-  ],
-  "ignoreBinaries": [
-    "sqlc"
-  ]
+  "ignore": ["tools/oxlint/anti-slop/**"],
+  "ignoreBinaries": ["sqlc"]
 }

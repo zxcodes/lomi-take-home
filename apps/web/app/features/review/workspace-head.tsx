@@ -1,0 +1,70 @@
+import type { DocumentDetail } from "@doc-review/protocol/api";
+import { ArrowLeft01Icon, Upload04Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Link } from "@tanstack/react-router";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DOCUMENT_TYPE_LABEL } from "@/features/documents/document-labels";
+import { VersionStatusBadge } from "@/features/documents/version-status-badge";
+
+/** Breadcrumb, title, the viewed version's status and file, the version switcher, upload. */
+export function WorkspaceHead({
+  detail,
+  onSelectVersion,
+  onUploadVersion,
+}: {
+  detail: DocumentDetail;
+  onSelectVersion: (version: number) => void;
+  onUploadVersion: () => void;
+}) {
+  const viewed = detail.version;
+  return (
+    <div className="flex min-h-8 min-w-0 flex-wrap items-center gap-3">
+      <Link
+        to="/"
+        className="inline-flex shrink-0 items-center gap-1 rounded-sm text-ui text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+      >
+        <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={1.75} className="size-4" />
+        Documents
+      </Link>
+      <span aria-hidden="true" className="text-faint-foreground">
+        /
+      </span>
+      <h1 className="m-0 min-w-0 truncate text-title font-semibold">{detail.title}</h1>
+      <VersionStatusBadge status={viewed.status} />
+      <span className="min-w-0 flex-1 truncate text-ui text-muted-foreground">
+        {DOCUMENT_TYPE_LABEL[detail.type]}
+        <span aria-hidden="true" className="text-faint-foreground">
+          {" · "}
+        </span>
+        <span className="font-mono tracking-normal">{viewed.fileName}</span>
+      </span>
+      {detail.versions.length < 2 ? (
+        <Badge variant="outline">v{viewed.version}</Badge>
+      ) : (
+        <Tabs
+          value={String(viewed.version)}
+          onValueChange={(next) => onSelectVersion(Number(next))}
+          className="shrink-0"
+        >
+          <TabsList size="sm" aria-label="Version">
+            {detail.versions.map((summary) => (
+              <TabsTrigger key={summary.version} value={String(summary.version)}>
+                v{summary.version}
+                {summary.version === detail.currentVersion ? (
+                  <span className="text-xs text-faint-foreground">current</span>
+                ) : null}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      )}
+      <Button variant="outline" size="sm" onClick={onUploadVersion}>
+        <HugeiconsIcon icon={Upload04Icon} strokeWidth={1.75} />
+        Upload new version
+      </Button>
+    </div>
+  );
+}

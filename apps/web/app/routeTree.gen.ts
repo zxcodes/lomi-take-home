@@ -10,11 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DocumentsRouteImport } from './routes/documents'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as DocumentsDocumentIdRouteImport } from './routes/documents.$documentId'
+import { Route as ReviewDocumentIdRouteImport } from './routes/review.$documentId'
+import { Route as DocumentsDocumentIdProgressRouteImport } from './routes/documents.$documentId.progress'
+import { Route as DocumentsDocumentIdRetryRouteImport } from './routes/documents.$documentId.retry'
+import { Route as DocumentsDocumentIdVersionsRouteImport } from './routes/documents.$documentId.versions'
+import { Route as ValuesValueIdReviewRouteImport } from './routes/values.$valueId.review'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocumentsRoute = DocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
@@ -22,31 +34,116 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocumentsDocumentIdRoute = DocumentsDocumentIdRouteImport.update({
+  id: '/$documentId',
+  path: '/$documentId',
+  getParentRoute: () => DocumentsRoute,
+} as any)
+const ReviewDocumentIdRoute = ReviewDocumentIdRouteImport.update({
+  id: '/review/$documentId',
+  path: '/review/$documentId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocumentsDocumentIdProgressRoute =
+  DocumentsDocumentIdProgressRouteImport.update({
+    id: '/progress',
+    path: '/progress',
+    getParentRoute: () => DocumentsDocumentIdRoute,
+  } as any)
+const DocumentsDocumentIdRetryRoute =
+  DocumentsDocumentIdRetryRouteImport.update({
+    id: '/retry',
+    path: '/retry',
+    getParentRoute: () => DocumentsDocumentIdRoute,
+  } as any)
+const DocumentsDocumentIdVersionsRoute =
+  DocumentsDocumentIdVersionsRouteImport.update({
+    id: '/versions',
+    path: '/versions',
+    getParentRoute: () => DocumentsDocumentIdRoute,
+  } as any)
+const ValuesValueIdReviewRoute = ValuesValueIdReviewRouteImport.update({
+  id: '/values/$valueId/review',
+  path: '/values/$valueId/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/documents': typeof DocumentsRouteWithChildren
   '/api/health': typeof ApiHealthRoute
+  '/documents/$documentId': typeof DocumentsDocumentIdRouteWithChildren
+  '/review/$documentId': typeof ReviewDocumentIdRoute
+  '/documents/$documentId/progress': typeof DocumentsDocumentIdProgressRoute
+  '/documents/$documentId/retry': typeof DocumentsDocumentIdRetryRoute
+  '/documents/$documentId/versions': typeof DocumentsDocumentIdVersionsRoute
+  '/values/$valueId/review': typeof ValuesValueIdReviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/documents': typeof DocumentsRouteWithChildren
   '/api/health': typeof ApiHealthRoute
+  '/documents/$documentId': typeof DocumentsDocumentIdRouteWithChildren
+  '/review/$documentId': typeof ReviewDocumentIdRoute
+  '/documents/$documentId/progress': typeof DocumentsDocumentIdProgressRoute
+  '/documents/$documentId/retry': typeof DocumentsDocumentIdRetryRoute
+  '/documents/$documentId/versions': typeof DocumentsDocumentIdVersionsRoute
+  '/values/$valueId/review': typeof ValuesValueIdReviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/documents': typeof DocumentsRouteWithChildren
   '/api/health': typeof ApiHealthRoute
+  '/documents/$documentId': typeof DocumentsDocumentIdRouteWithChildren
+  '/review/$documentId': typeof ReviewDocumentIdRoute
+  '/documents/$documentId/progress': typeof DocumentsDocumentIdProgressRoute
+  '/documents/$documentId/retry': typeof DocumentsDocumentIdRetryRoute
+  '/documents/$documentId/versions': typeof DocumentsDocumentIdVersionsRoute
+  '/values/$valueId/review': typeof ValuesValueIdReviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/health'
+  fullPaths:
+    | '/'
+    | '/documents'
+    | '/api/health'
+    | '/documents/$documentId'
+    | '/review/$documentId'
+    | '/documents/$documentId/progress'
+    | '/documents/$documentId/retry'
+    | '/documents/$documentId/versions'
+    | '/values/$valueId/review'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/health'
-  id: '__root__' | '/' | '/api/health'
+  to:
+    | '/'
+    | '/documents'
+    | '/api/health'
+    | '/documents/$documentId'
+    | '/review/$documentId'
+    | '/documents/$documentId/progress'
+    | '/documents/$documentId/retry'
+    | '/documents/$documentId/versions'
+    | '/values/$valueId/review'
+  id:
+    | '__root__'
+    | '/'
+    | '/documents'
+    | '/api/health'
+    | '/documents/$documentId'
+    | '/review/$documentId'
+    | '/documents/$documentId/progress'
+    | '/documents/$documentId/retry'
+    | '/documents/$documentId/versions'
+    | '/values/$valueId/review'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DocumentsRoute: typeof DocumentsRouteWithChildren
   ApiHealthRoute: typeof ApiHealthRoute
+  ReviewDocumentIdRoute: typeof ReviewDocumentIdRoute
+  ValuesValueIdReviewRoute: typeof ValuesValueIdReviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,6 +155,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/documents': {
+      id: '/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof DocumentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
@@ -65,12 +169,84 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/documents/$documentId': {
+      id: '/documents/$documentId'
+      path: '/$documentId'
+      fullPath: '/documents/$documentId'
+      preLoaderRoute: typeof DocumentsDocumentIdRouteImport
+      parentRoute: typeof DocumentsRoute
+    }
+    '/review/$documentId': {
+      id: '/review/$documentId'
+      path: '/review/$documentId'
+      fullPath: '/review/$documentId'
+      preLoaderRoute: typeof ReviewDocumentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/documents/$documentId/progress': {
+      id: '/documents/$documentId/progress'
+      path: '/progress'
+      fullPath: '/documents/$documentId/progress'
+      preLoaderRoute: typeof DocumentsDocumentIdProgressRouteImport
+      parentRoute: typeof DocumentsDocumentIdRoute
+    }
+    '/documents/$documentId/retry': {
+      id: '/documents/$documentId/retry'
+      path: '/retry'
+      fullPath: '/documents/$documentId/retry'
+      preLoaderRoute: typeof DocumentsDocumentIdRetryRouteImport
+      parentRoute: typeof DocumentsDocumentIdRoute
+    }
+    '/documents/$documentId/versions': {
+      id: '/documents/$documentId/versions'
+      path: '/versions'
+      fullPath: '/documents/$documentId/versions'
+      preLoaderRoute: typeof DocumentsDocumentIdVersionsRouteImport
+      parentRoute: typeof DocumentsDocumentIdRoute
+    }
+    '/values/$valueId/review': {
+      id: '/values/$valueId/review'
+      path: '/values/$valueId/review'
+      fullPath: '/values/$valueId/review'
+      preLoaderRoute: typeof ValuesValueIdReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface DocumentsDocumentIdRouteChildren {
+  DocumentsDocumentIdProgressRoute: typeof DocumentsDocumentIdProgressRoute
+  DocumentsDocumentIdRetryRoute: typeof DocumentsDocumentIdRetryRoute
+  DocumentsDocumentIdVersionsRoute: typeof DocumentsDocumentIdVersionsRoute
+}
+
+const DocumentsDocumentIdRouteChildren: DocumentsDocumentIdRouteChildren = {
+  DocumentsDocumentIdProgressRoute: DocumentsDocumentIdProgressRoute,
+  DocumentsDocumentIdRetryRoute: DocumentsDocumentIdRetryRoute,
+  DocumentsDocumentIdVersionsRoute: DocumentsDocumentIdVersionsRoute,
+}
+
+const DocumentsDocumentIdRouteWithChildren =
+  DocumentsDocumentIdRoute._addFileChildren(DocumentsDocumentIdRouteChildren)
+
+interface DocumentsRouteChildren {
+  DocumentsDocumentIdRoute: typeof DocumentsDocumentIdRouteWithChildren
+}
+
+const DocumentsRouteChildren: DocumentsRouteChildren = {
+  DocumentsDocumentIdRoute: DocumentsDocumentIdRouteWithChildren,
+}
+
+const DocumentsRouteWithChildren = DocumentsRoute._addFileChildren(
+  DocumentsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DocumentsRoute: DocumentsRouteWithChildren,
   ApiHealthRoute: ApiHealthRoute,
+  ReviewDocumentIdRoute: ReviewDocumentIdRoute,
+  ValuesValueIdReviewRoute: ValuesValueIdReviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
