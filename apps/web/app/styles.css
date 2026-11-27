@@ -1,0 +1,179 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/* The theme follows the system preference; there is no in-app toggle. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: "Geist Variable", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --text-sm--letter-spacing: -0.01em;
+  /* Strong custom curves (the CSS keywords are too weak). Overriding the Tailwind keys makes
+     `ease-out`/`ease-in-out` and tw-animate's --tw-ease use them. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint-foreground: var(--faint-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-raised: var(--surface-raised);
+  /* Semantic status colors, legible on panels: `bg-success/10`, `text-warning`. */
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-info: var(--status-info);
+  --color-danger: var(--status-danger);
+  --color-pending: var(--status-pending);
+  --color-progress: var(--status-progress);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  /* Tight, concentric scale: 8px rows, 10px controls, 14px groups and menus, 16px panels. */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: var(--radius);
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.125rem;
+  --radius-4xl: 1.25rem;
+}
+
+/* The palette is declared once per mode; derived tokens below follow whichever is active. */
+:root {
+  color-scheme: light;
+  --background: oklch(0.96 0.003 270);
+  --foreground: oklch(0.2 0.006 270);
+  --panel: oklch(1 0.0015 270);
+  --popover: oklch(1 0.0015 270);
+  --surface-sunken: oklch(0.955 0.003 270);
+  --surface-raised: oklch(0.945 0.003 270);
+  --accent: oklch(0.94 0.0036 270);
+  --border: oklch(0.915 0.0039 270);
+  --input: oklch(0.88 0.0045 270);
+  --muted-foreground: oklch(0.5 0.0075 270);
+  --faint-foreground: oklch(0.66 0.006 270);
+  --primary-foreground: oklch(1 0.0015 270);
+  --brand: oklch(0.53 0.21 268);
+  --brand-foreground: oklch(0.99 0 0);
+  --ring: color-mix(in oklab, var(--brand) 60%, transparent);
+  --destructive: oklch(0.55 0.19 27);
+  --status-success: oklch(0.53 0.12 160);
+  --status-warning: oklch(0.555 0.13 65);
+  --status-info: oklch(0.5 0.1 240);
+  --status-pending: oklch(0.5 0.012 260);
+  --status-progress: oklch(0.52 0.08 195);
+  --card: var(--panel);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --secondary: var(--surface-sunken);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface-sunken);
+  --accent-foreground: var(--foreground);
+  --status-danger: var(--destructive);
+  --sidebar: var(--panel);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --chart-1: oklch(0.872 0.007 219.6);
+  --chart-2: oklch(0.56 0.021 213.5);
+  --chart-3: oklch(0.45 0.017 213.2);
+  --chart-4: oklch(0.378 0.015 216);
+  --chart-5: oklch(0.275 0.011 216.9);
+  --radius: 0.875rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  /* Near-neutral steps: canvas 14% → panel 18% → sunken 21.5% → hover 24% → popover 25%.
+     Hairlines are translucent white. */
+  :root {
+    color-scheme: dark;
+    --background: oklch(0.14 0.003 270);
+    --foreground: oklch(0.96 0.0018 270);
+    --panel: oklch(0.18 0.003 270);
+    --popover: oklch(0.25 0.003 270);
+    --surface-sunken: oklch(0.215 0.003 270);
+    --surface-raised: oklch(0.24 0.003 270);
+    --accent: oklch(0.24 0.003 270);
+    --border: rgb(255 255 255 / 8%);
+    --input: rgb(255 255 255 / 12%);
+    --muted-foreground: oklch(0.72 0.0048 270);
+    --faint-foreground: oklch(0.56 0.0042 270);
+    --primary-foreground: oklch(0.14 0.003 270);
+    --brand: oklch(0.57 0.2 268);
+    --brand-foreground: oklch(0.99 0 0);
+    --ring: color-mix(in oklab, var(--brand) 70%, transparent);
+    --destructive: oklch(0.7 0.17 25);
+    --status-success: oklch(0.75 0.14 160);
+    --status-warning: oklch(0.8 0.13 78);
+    --status-info: oklch(0.75 0.1 240);
+    --status-pending: oklch(0.72 0.01 260);
+    --status-progress: oklch(0.78 0.09 195);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    @apply font-sans;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    @apply m-0 bg-background font-sans text-foreground antialiased;
+  }
+
+  .font-heading {
+    font-feature-settings: "ss01", "cv11";
+    letter-spacing: -0.005em;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 32%, transparent);
+    color: var(--foreground);
+  }
+}
