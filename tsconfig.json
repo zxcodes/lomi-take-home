@@ -3,6 +3,7 @@
   "references": [
     { "path": "./packages/protocol" },
     { "path": "./packages/database" },
+    { "path": "./packages/extraction" },
     { "path": "./apps/worker" },
     { "path": "./apps/web" },
     { "path": "./tsconfig.tooling.json" }

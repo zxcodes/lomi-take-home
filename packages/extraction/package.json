@@ -1,0 +1,26 @@
+{
+  "name": "@doc-review/extraction",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./carry-over": "./src/carry-over.ts",
+    "./evidence": "./src/evidence.ts",
+    "./model-output": "./src/model-output.ts",
+    "./normalise": "./src/normalise.ts",
+    "./prompt": "./src/prompt.ts",
+    "./validation": "./src/validation.ts"
+  },
+  "scripts": {
+    "lint": "oxlint -c ../../oxlint.config.ts",
+    "test": "vitest run --config ../../vitest.config.ts",
+    "typecheck": "tsrs -b"
+  },
+  "dependencies": {
+    "@doc-review/protocol": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "unpdf": "2.2.2"
+  }
+}
