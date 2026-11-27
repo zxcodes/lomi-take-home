@@ -7,6 +7,8 @@ export const cn = createCn({
     classGroups: {
       "font-size": [{ text: ["2xs", "name", "code", "ui", "title", "value"] }],
       "font-weight": [{ font: ["book", "strong"] }],
+      // A background image, not a colour: otherwise `bg-brand bg-sheen` drops the brand fill.
+      "bg-image": [{ bg: ["sheen"] }],
       shadow: [
         {
           shadow: [

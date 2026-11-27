@@ -4,8 +4,18 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
-/* The theme follows the system preference; there is no in-app toggle. */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* Dark when the reviewer chose it (`<html data-theme="dark">`, set by the theme toggle), or
+   when the system prefers it and no choice was made. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --font-heading: var(--font-sans);
@@ -194,62 +204,84 @@
   --radius: 0.875rem;
 }
 
+/* Near-neutral steps: canvas 14% → panel 18% → sunken 21.5% → hover 24% → popover 25%.
+   Hairlines are translucent white. One copy of the dark values, applied by both selectors
+   below. */
+@utility theme-dark {
+  color-scheme: dark;
+  --background: oklch(0.14 0.003 270);
+  --foreground: oklch(0.96 0.0018 270);
+  --panel: oklch(0.18 0.003 270);
+  --popover: oklch(0.25 0.003 270);
+  --surface-sunken: oklch(0.215 0.003 270);
+  --surface-raised: oklch(0.24 0.003 270);
+  --accent: oklch(0.24 0.003 270);
+  --border: rgb(255 255 255 / 8%);
+  --input: rgb(255 255 255 / 12%);
+  --muted-foreground: oklch(0.72 0.0048 270);
+  --faint-foreground: oklch(0.56 0.0042 270);
+  --primary-foreground: oklch(0.14 0.003 270);
+  --brand: oklch(0.57 0.2 268);
+  --brand-foreground: oklch(0.99 0 0);
+  --ring: color-mix(in oklab, var(--brand) 70%, transparent);
+  --destructive: oklch(0.7 0.17 25);
+  --status-success: oklch(0.75 0.14 160);
+  --status-warning: oklch(0.8 0.13 78);
+  --status-info: oklch(0.75 0.1 240);
+  --status-pending: oklch(0.72 0.01 260);
+  --status-progress: oklch(0.78 0.09 195);
+  --status-working: oklch(0.8 0.11 210);
+  --status-ready: oklch(0.74 0.13 290);
+  --highlight-top: rgb(255 255 255 / 10%);
+  --edge-shadow: 0 0 0 0.5px rgb(255 255 255 / 10%), 0 -0.5px 0 0 rgb(255 255 255 / 10%);
+  --panel-shadow: 0 0 0 0.5px rgb(255 255 255 / 8%);
+  --plate-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
+  --raised-shadow:
+    0 0 0 0.5px rgb(255 255 255 / 16%), 0 -0.5px 0 0 var(--highlight-top),
+    0 1px 2px rgb(0 0 0 / 40%), 0 10px 28px -10px rgb(0 0 0 / 55%);
+  --overlay-shadow:
+    0 0 0 0.5px rgb(255 255 255 / 18%), 0 -0.5px 0 0 var(--highlight-top),
+    0 2px 4px rgb(0 0 0 / 35%), 0 20px 48px -12px rgb(0 0 0 / 65%);
+  --control-highlight:
+    inset 0 0 0 0.5px rgb(255 255 255 / 22%), 0 0 0 0.5px rgb(0 0 0 / 20%),
+    0 1px 2px rgb(0 0 0 / 30%);
+  --control-sheen: linear-gradient(rgb(255 255 255 / 16%), rgb(255 255 255 / 0%));
+  --inset-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 8%), inset 0 1px 2px rgb(0 0 0 / 30%);
+  --inset-hover-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 15%), inset 0 1px 2px rgb(0 0 0 / 30%);
+  --plate: rgb(255 255 255 / 8%);
+  --track: rgb(0 0 0 / 36%);
+  --track-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 8%), inset 0 1px 2px rgb(0 0 0 / 30%);
+  --thumb: rgb(255 255 255 / 7.5%);
+  --thumb-shadow:
+    0 0 0 0.5px rgb(255 255 255 / 14%), 0 -0.5px 0 0 rgb(255 255 255 / 13%),
+    0 8px 20px -8px rgb(0 0 0 / 70%);
+  --overlay-backdrop: rgb(0 0 0 / 55%);
+  --mark: color-mix(in oklab, var(--status-warning) 20%, transparent);
+  --mark-strong: color-mix(in oklab, var(--brand) 38%, transparent);
+  --mark-ring: color-mix(in oklab, var(--brand) 75%, transparent);
+}
+
+:root[data-theme="dark"] {
+  @apply theme-dark;
+}
+
 @media (prefers-color-scheme: dark) {
-  /* Near-neutral steps: canvas 14% → panel 18% → sunken 21.5% → hover 24% → popover 25%.
-     Hairlines are translucent white. */
-  :root {
-    color-scheme: dark;
-    --background: oklch(0.14 0.003 270);
-    --foreground: oklch(0.96 0.0018 270);
-    --panel: oklch(0.18 0.003 270);
-    --popover: oklch(0.25 0.003 270);
-    --surface-sunken: oklch(0.215 0.003 270);
-    --surface-raised: oklch(0.24 0.003 270);
-    --accent: oklch(0.24 0.003 270);
-    --border: rgb(255 255 255 / 8%);
-    --input: rgb(255 255 255 / 12%);
-    --muted-foreground: oklch(0.72 0.0048 270);
-    --faint-foreground: oklch(0.56 0.0042 270);
-    --primary-foreground: oklch(0.14 0.003 270);
-    --brand: oklch(0.57 0.2 268);
-    --brand-foreground: oklch(0.99 0 0);
-    --ring: color-mix(in oklab, var(--brand) 70%, transparent);
-    --destructive: oklch(0.7 0.17 25);
-    --status-success: oklch(0.75 0.14 160);
-    --status-warning: oklch(0.8 0.13 78);
-    --status-info: oklch(0.75 0.1 240);
-    --status-pending: oklch(0.72 0.01 260);
-    --status-progress: oklch(0.78 0.09 195);
-    --status-working: oklch(0.8 0.11 210);
-    --status-ready: oklch(0.74 0.13 290);
-    --highlight-top: rgb(255 255 255 / 10%);
-    --edge-shadow: 0 0 0 0.5px rgb(255 255 255 / 10%), 0 -0.5px 0 0 rgb(255 255 255 / 10%);
-    --panel-shadow: 0 0 0 0.5px rgb(255 255 255 / 8%);
-    --plate-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
-    --raised-shadow:
-      0 0 0 0.5px rgb(255 255 255 / 16%), 0 -0.5px 0 0 var(--highlight-top),
-      0 1px 2px rgb(0 0 0 / 40%), 0 10px 28px -10px rgb(0 0 0 / 55%);
-    --overlay-shadow:
-      0 0 0 0.5px rgb(255 255 255 / 18%), 0 -0.5px 0 0 var(--highlight-top),
-      0 2px 4px rgb(0 0 0 / 35%), 0 20px 48px -12px rgb(0 0 0 / 65%);
-    --control-highlight:
-      inset 0 0 0 0.5px rgb(255 255 255 / 22%), 0 0 0 0.5px rgb(0 0 0 / 20%),
-      0 1px 2px rgb(0 0 0 / 30%);
-    --control-sheen: linear-gradient(rgb(255 255 255 / 16%), rgb(255 255 255 / 0%));
-    --inset-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 8%), inset 0 1px 2px rgb(0 0 0 / 30%);
-    --inset-hover-shadow:
-      inset 0 0 0 0.5px rgb(255 255 255 / 15%), inset 0 1px 2px rgb(0 0 0 / 30%);
-    --plate: rgb(255 255 255 / 8%);
-    --track: rgb(0 0 0 / 36%);
-    --track-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 8%), inset 0 1px 2px rgb(0 0 0 / 30%);
-    --thumb: rgb(255 255 255 / 7.5%);
-    --thumb-shadow:
-      0 0 0 0.5px rgb(255 255 255 / 14%), 0 -0.5px 0 0 rgb(255 255 255 / 13%),
-      0 8px 20px -8px rgb(0 0 0 / 70%);
-    --overlay-backdrop: rgb(0 0 0 / 55%);
-    --mark: color-mix(in oklab, var(--status-warning) 20%, transparent);
-    --mark-strong: color-mix(in oklab, var(--brand) 38%, transparent);
-    --mark-ring: color-mix(in oklab, var(--brand) 75%, transparent);
+  :root:not([data-theme="light"]) {
+    @apply theme-dark;
+  }
+}
+
+/* Shown in one theme only, for the theme toggle's sun and moon. */
+@utility only-light {
+  @variant dark {
+    display: none;
+  }
+}
+
+@utility only-dark {
+  display: none;
+  @variant dark {
+    display: block;
   }
 }
 

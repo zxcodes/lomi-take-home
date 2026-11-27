@@ -4,6 +4,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -36,6 +37,7 @@ export function DocumentListPage() {
             Each extracted value is checked against its quote in the document text.
           </p>
         </div>
+        <ThemeToggle />
         <Button onClick={() => setUploadOpen(true)}>
           <HugeiconsIcon icon={Upload04Icon} strokeWidth={1.75} />
           Upload document

@@ -3,6 +3,7 @@ import { ArrowLeft01Icon, Upload04Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
 
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -61,6 +62,7 @@ export function WorkspaceHead({
           </TabsList>
         </Tabs>
       )}
+      <ThemeToggle />
       <Button variant="outline" size="sm" onClick={onUploadVersion}>
         <HugeiconsIcon icon={Upload04Icon} strokeWidth={1.75} />
         Upload new version

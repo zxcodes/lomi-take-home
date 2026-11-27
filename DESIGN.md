@@ -8,7 +8,8 @@ Merge classes with `cn` from `@/lib/utils`, which knows the custom groups below.
 
 ## Tokens
 
-The theme follows the system (`prefers-color-scheme`); there is no in-app toggle. Every value is
+The theme follows the system (`prefers-color-scheme`) until the reviewer uses the theme toggle
+in the page header; the choice is kept in a `theme` cookie and rendered as `<html data-theme>`. Every value is
 declared once per mode in `styles.css`.
 
 | Role                          | Token / class                                                       | Light                   | Dark                   |
