@@ -309,6 +309,12 @@ function CorrectionFields({ value }: { value: ValueView }) {
           form={CORRECTION_FORM_ID}
           rows={2}
           placeholder="Optional"
+          // The action bar promises Enter saves; Shift+Enter still breaks the line.
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
+          }}
           defaultValue={corrected ? (value.review.note ?? "") : ""}
         />
       </Detail>
