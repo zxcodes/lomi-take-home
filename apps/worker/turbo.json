@@ -1,0 +1,17 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      // The bundle inlines workspace packages, which have no build task of their own: transit
+      // hashes their source, and rolldown reads the base tsconfig for its target.
+      "dependsOn": ["^build", "transit"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.base.json"],
+      "outputs": ["dist/**"]
+    },
+    "start": {
+      // Turbo's strict env mode hides undeclared variables from tasks; the worker reads these.
+      "passThroughEnv": ["DATABASE_URL", "REDIS_URL"]
+    }
+  }
+}

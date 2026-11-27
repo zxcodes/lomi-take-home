@@ -1,0 +1,21 @@
+{
+  "name": "@doc-review/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "rolldown src/main.ts --file dist/main.js --format esm --platform node",
+    "dev": "node --watch --env-file=../../.env src/main.ts",
+    "lint": "oxlint -c ../../oxlint.config.ts",
+    "start": "node dist/main.js",
+    "typecheck": "tsrs -b"
+  },
+  "dependencies": {
+    "@doc-review/database": "workspace:*",
+    "ioredis": "6.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "rolldown": "1.2.19"
+  }
+}

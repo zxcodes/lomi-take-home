@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./documents": "./src/documents.ts"
+    "./documents": "./src/documents.ts",
+    "./extraction-queue": "./src/extraction-queue.ts"
   },
   "scripts": {
     "lint": "oxlint -c ../../oxlint.config.ts",
