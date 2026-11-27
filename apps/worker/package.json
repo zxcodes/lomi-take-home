@@ -3,15 +3,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "rolldown src/main.ts --file dist/main.js --format esm --platform node",
+    "build": "rolldown src/main.ts src/seed.ts --dir dist --format esm --platform node",
     "dev": "node --watch --env-file=../../.env src/main.ts",
     "lint": "oxlint -c ../../oxlint.config.ts",
     "start": "node dist/main.js",
-    "typecheck": "tsrs -b"
+    "typecheck": "tsrs -b",
+    "seed": "node --env-file=../../.env src/seed.ts",
+    "test": "node --env-file-if-exists=../../.env ../../node_modules/vitest/vitest.mjs run --config ../../vitest.config.ts --testTimeout=30000 --hookTimeout=30000"
   },
   "dependencies": {
     "@doc-review/database": "workspace:*",
+    "@doc-review/extraction": "workspace:*",
+    "@doc-review/protocol": "workspace:*",
+    "@tanstack/ai": "1.8.0",
+    "@tanstack/ai-openrouter": "1.1.2",
+    "bullmq": "6.7.10",
     "ioredis": "6.1.0",
+    "unpdf": "2.2.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {

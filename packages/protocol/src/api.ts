@@ -133,6 +133,7 @@ export type ReviewRequest = z.infer<typeof ReviewRequest>;
 
 /** 202 from an upload, a new version or a retry: the work is queued, not done. */
 export const ExtractionAccepted = z.strictObject({
+  /** The document id. */
   id: z.string(),
   version: z.number().int().positive(),
   status: z.literal("queued"),

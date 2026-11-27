@@ -4,3 +4,9 @@ packages:
 
 # Minutes: a release must be a day old before it can be installed.
 minimumReleaseAge: 1440
+
+# Build scripts stay off: @openrouter/sdk ships compiled (its script is a dev `prepare`), and
+# msgpackr-extract is an optional native speedup that msgpackr replaces with pure JS.
+allowBuilds:
+  "@openrouter/sdk": false
+  msgpackr-extract: false

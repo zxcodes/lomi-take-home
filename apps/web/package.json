@@ -10,6 +10,9 @@
     "typecheck": "tsrs -b"
   },
   "dependencies": {
+    "@doc-review/database": "workspace:*",
+    "@doc-review/extraction": "workspace:*",
+    "@doc-review/protocol": "workspace:*",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@hugeicons/core-free-icons": "^4.4.0",
@@ -18,9 +21,12 @@
     "@tanstack/react-router": "^1.170.46",
     "@tanstack/react-router-ssr-query": "^1.167.3",
     "@tanstack/react-start": "^1.169.7",
+    "bullmq": "6.7.10",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "ioredis": "6.1.0",
     "nitro": "3.0.261103-rc",
+    "radix-ui": "^1.8.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
