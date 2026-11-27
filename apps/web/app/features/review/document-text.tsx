@@ -38,13 +38,17 @@ function segment(text: string, values: readonly ValueView[]): Segment[] {
   return segments;
 }
 
+// A mark is shorter than the 22px line so marks on adjacent lines never touch, and its side
+// padding is cancelled by an equal negative margin so the monospace columns stay aligned.
+const MARK_BOX = "-mx-1 inline-block px-1 align-baseline leading-4.5";
+
 const MARK_CLASS = {
   pending:
-    "cursor-pointer rounded-mark bg-mark py-px outline-none focus-visible:outline-2 focus-visible:outline-ring",
+    "cursor-pointer rounded-mark bg-mark outline-none focus-visible:outline-2 focus-visible:outline-ring",
   reviewed:
-    "cursor-pointer rounded-mark bg-mark-reviewed py-px outline-none focus-visible:outline-2 focus-visible:outline-ring",
+    "cursor-pointer rounded-mark bg-mark-reviewed outline-none focus-visible:outline-2 focus-visible:outline-ring",
   selected:
-    "cursor-pointer rounded-mark bg-mark-strong py-px ring-[1.5px] ring-mark-ring outline-none focus-visible:outline-2 focus-visible:outline-ring",
+    "cursor-pointer rounded-mark bg-mark-strong ring-[1.5px] ring-mark-ring outline-none focus-visible:outline-2 focus-visible:outline-ring",
 } as const;
 
 /**
@@ -92,7 +96,7 @@ export function DocumentText({
                     aria-hidden={index === 0 ? undefined : true}
                     title={part.value.field}
                     data-field={part.value.field}
-                    className={MARK_CLASS[selected ? "selected" : tone]}
+                    className={`${MARK_BOX} ${MARK_CLASS[selected ? "selected" : tone]}`}
                     onClick={() => onSelect(part.value.id)}
                   >
                     {line}
