@@ -113,6 +113,11 @@ type ParsedOutput =
   | { readonly ok: true; readonly output: ModelOutput }
   | { readonly ok: false; readonly error: string };
 
+// A NUL in a value or quote cannot be stored, and the text it is checked against has none.
+function withoutNul(text: string | null): string | null {
+  return text?.replaceAll("\u0000", "") ?? null;
+}
+
 function parseModelOutput(raw: string): ParsedOutput {
   let json: ReturnType<typeof JSON.parse>;
   try {
@@ -127,14 +132,24 @@ function parseModelOutput(raw: string): ParsedOutput {
       error: `The model output does not match the schema: ${z.prettifyError(parsed.error)}`,
     };
   }
-  return { ok: true, output: parsed.data };
+  return {
+    ok: true,
+    output: {
+      fields: parsed.data.fields.map((entry) => ({
+        field: entry.field,
+        value: withoutNul(entry.value),
+        quote: withoutNul(entry.quote),
+        reason: withoutNul(entry.reason),
+      })),
+    },
+  };
 }
 
 /**
  * One attempt at a version: claim it, parse the PDF once, ask the model, check every quote
  * against this version's text and commit, renewing the lease throughout. Every failure ends as
- * a state in Postgres; only an unexpected error (Postgres gone mid-attempt) throws, and then the
- * lease lapses and the sweeper recovers the version.
+ * a state in Postgres, unforeseen errors included; it throws only when Postgres cannot be
+ * written at all, and then the lease lapses and the sweeper recovers the version.
  */
 export async function extractVersion(
   deps: ExtractionDeps,
@@ -204,6 +219,8 @@ export async function extractVersion(
       return await fail("retryable", message, error instanceof ModelCallError ? error.raw : null);
     }
     if (keeper.signal.aborted) return "lost";
+    // Postgres text cannot hold NUL; keep the rest of the response for debugging.
+    raw = raw.replaceAll("\u0000", "\uFFFD");
     if ((await recordRawResponse(deps.sql, { ...lease, rawResponse: raw })) === null) return "lost";
 
     const parsed = parseModelOutput(raw);
@@ -218,6 +235,11 @@ export async function extractVersion(
     const outcome = written === "written" ? "extracted" : "lost";
     deps.log("attempt_finished", { ...fields, outcome });
     return outcome;
+  } catch (error) {
+    // Anything unforeseen (a value Postgres rejects, a bug) still ends as a visible failure
+    // with its real cause, instead of an attempt that sits until its lease lapses. If Postgres
+    // itself is gone this write throws too, and the sweeper recovers the version later.
+    return await fail("retryable", `Unexpected error: ${describeError(error)}`, null);
   } finally {
     keeper.stop();
   }

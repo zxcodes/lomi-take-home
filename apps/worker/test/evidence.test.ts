@@ -134,4 +134,35 @@ describe("a failure is a state with its prompt and raw response kept", () => {
     expect(version.failure_reason).toMatch(/The PDF could not be parsed/u);
     expect(called).toBe(false);
   });
+
+  it("keeps a raw response that contains a NUL character and fails the attempt visibly", async () => {
+    const { versionId } = await seedInvoice(db.sql);
+    const outcome = await extractVersion(
+      testDeps(db.sql, () => Promise.resolve('{"fields": [\u0000')),
+      versionId,
+    );
+    expect(outcome).toBe("failed");
+    const [attempt] = await attemptRows(db.sql, versionId);
+    expect(attempt?.state).toBe("failed");
+    expect(attempt?.raw_response).toContain('{"fields": [');
+    expect(attempt?.error).toContain("not JSON");
+    expect((await versionRow(db.sql, versionId)).status).toBe("queued");
+  });
+
+  it("drops NUL characters the model returns instead of failing to store them", async () => {
+    const { versionId } = await seedInvoice(db.sql);
+    const answers = INVOICE_V1_ANSWERS.map((entry) =>
+      entry.field === "total_amount" ? { ...entry, quote: "Total\u0000 Due: $9,999.00" } : entry,
+    );
+    const outcome = await extractVersion(
+      testDeps(
+        db.sql,
+        fakeModel(() => answers),
+      ),
+      versionId,
+    );
+    expect(outcome).toBe("extracted");
+    const total = (await valueRows(db.sql, versionId)).find((row) => row.field === "total_amount");
+    expect(total).toMatchObject({ value: null, rejected_quote: "Total Due: $9,999.00" });
+  });
 });
