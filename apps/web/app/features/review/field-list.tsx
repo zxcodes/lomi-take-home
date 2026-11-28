@@ -65,7 +65,7 @@ function FieldGroup({
   onSelect: (valueId: string) => void;
 }) {
   return (
-    <div role="group" aria-label={label}>
+    <div role="group" aria-label={label} className="flex flex-col gap-0.5">
       <div className="flex items-center gap-1.5 px-2 pt-2 pb-1 text-xs font-medium text-muted-foreground">
         {label}
         <span className="text-faint-foreground tabular-nums">{values.length}</span>
@@ -98,7 +98,7 @@ function FieldRow({
       aria-current={selected}
       data-field={value.field}
       onClick={() => onSelect(value.id)}
-      className="grid h-12 w-full cursor-pointer grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-lg border-0 bg-transparent px-2 text-left transition-colors duration-150 ease-out hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-current:bg-plate aria-current:shadow-plate"
+      className="grid h-12 w-full cursor-pointer grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-lg border-0 bg-transparent px-2 text-left transition-colors duration-150 ease-out not-aria-current:hover:bg-foreground/4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-current:bg-plate aria-current:shadow-plate"
     >
       <RowGlyph state={state} />
       <span className="flex min-w-0 flex-col">

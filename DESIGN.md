@@ -105,7 +105,8 @@ breakpoint) the panes stack and the page scrolls; the text pane caps at 320px.
 
 **Field row.** Uniform 48px, `grid-cols-[16px_1fr_auto]`, `gap-2.5`, `px-2`, `rounded-lg`:
 glyph, then field name (`text-name`) over value (`text-ui font-strong` mono), then the row
-badge. Selected row: `bg-plate shadow-plate`. Groups: "To review" (changed, then gaps, then
+badge. Rows sit 2px apart. Selected row: `bg-plate shadow-plate`, unchanged on hover; other rows
+hover at `bg-foreground/4`. Groups: "To review" (changed, then gaps, then
 new, each in expected-field order) then "Reviewed", each with a count. Display order is
 keyboard order. Changed rows show `~~old~~ → new`; gaps show "No value" in warning.
 
