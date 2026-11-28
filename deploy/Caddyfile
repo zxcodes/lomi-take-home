@@ -1,0 +1,5 @@
+# TLS termination on the deployed host. Caddy runs on the host, outside compose, and is the only
+# public listener: compose binds web, Postgres and Redis to 127.0.0.1.
+lomilabs-th.farmaan.dev {
+	reverse_proxy 127.0.0.1:4000
+}

@@ -8,6 +8,9 @@ Brief: [`docs/brief.md`](docs/brief.md). Architecture sketch:
 [`docs/arch-tldraw.png`](docs/arch-tldraw.png). In one line: **Postgres remembers, Redis
 delivers.**
 
+Live: <https://lomilabs-th.farmaan.dev>. One EC2 instance running the same
+`docker-compose.yml`, with Caddy on the host for TLS ([`deploy/Caddyfile`](deploy/Caddyfile)).
+
 ## Run it
 
 Needs Docker, Node 24 and pnpm.
