@@ -12,7 +12,10 @@ import { DOCUMENT_TYPE_LABEL } from "@/features/documents/document-labels";
 import { VersionStatusBadge } from "@/features/documents/version-status-badge";
 import { useShortcut } from "@/lib/use-shortcut";
 
-/** Breadcrumb, title, the viewed version's status and file, the version switcher, upload. */
+/**
+ * Breadcrumb, title, type, the viewed version's status, the version switcher, upload. The
+ * version's file name is in the text pane's head, so it is not repeated here.
+ */
 export function WorkspaceHead({
   detail,
   onSelectVersion,
@@ -36,15 +39,12 @@ export function WorkspaceHead({
       <span aria-hidden="true" className="text-faint-foreground">
         /
       </span>
-      <h1 className="m-0 min-w-0 truncate text-title font-semibold">{detail.title}</h1>
+      <h1 className="m-0 min-w-0 truncate text-title font-semibold" title={detail.title}>
+        {detail.title}
+      </h1>
+      <Badge variant="outline">{DOCUMENT_TYPE_LABEL[detail.type]}</Badge>
       <VersionStatusBadge status={viewed.status} />
-      <span className="min-w-0 flex-1 truncate text-ui text-muted-foreground">
-        {DOCUMENT_TYPE_LABEL[detail.type]}
-        <span aria-hidden="true" className="text-faint-foreground">
-          {" · "}
-        </span>
-        <span className="font-mono tracking-normal">{viewed.fileName}</span>
-      </span>
+      <span className="flex-1" />
       {detail.versions.length < 2 ? (
         <Badge variant="outline">v{viewed.version}</Badge>
       ) : (
