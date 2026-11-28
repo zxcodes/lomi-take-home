@@ -184,6 +184,12 @@ function Position({
   const at = order.all.findIndex((candidate) => candidate.id === value.id);
   return (
     <>
+      {/* The arrow keys move the selection; without this nothing on screen says so. */}
+      <span className="inline-flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground max-split:hidden">
+        <Kbd>↑</Kbd>
+        <Kbd>↓</Kbd>
+        move
+      </span>
       <span className="inline-flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
         {order.toReview.length > 0 ? `${order.toReview.length} to review` : "All reviewed"}
         <span aria-hidden="true" className="text-faint-foreground">
