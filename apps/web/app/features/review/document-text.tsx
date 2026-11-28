@@ -39,8 +39,10 @@ function segment(text: string, values: readonly ValueView[]): Segment[] {
 }
 
 // A mark is shorter than the 22px line so marks on adjacent lines never touch, and its side
-// padding is cancelled by an equal negative margin so the monospace columns stay aligned.
-const MARK_BOX = "-mx-1 inline-block px-1 align-baseline leading-4.5";
+// padding is cancelled by an equal negative margin so the monospace columns stay aligned. It is
+// never wider than the pane: a quote longer than a line wraps inside its own box.
+const MARK_BOX =
+  "-mx-1 inline-block max-w-[calc(100%+0.5rem)] px-1 text-left align-baseline leading-4.5 wrap-anywhere whitespace-pre-wrap";
 
 const MARK_CLASS = {
   pending: "cursor-pointer rounded-mark bg-mark focus-visible:outline-2 focus-visible:outline-ring",
@@ -51,9 +53,10 @@ const MARK_CLASS = {
 } as const;
 
 /**
- * The version's own parsed text, monospaced and unwrapped like the PDF's layout, with every
- * located quote marked. A mark is a button for its value. A button cannot flow across a line
- * break, so a quote that spans lines is one button per line; only the first is a tab stop.
+ * The version's own parsed text, monospaced with its line breaks kept and long lines wrapped,
+ * so the pane never scrolls sideways and no quote sits off screen. Every located quote is
+ * marked. A mark is a button for its value. A button cannot flow across a line break, so a
+ * quote that spans lines is one button per line; only the first is a tab stop.
  * The selected mark scrolls into view only when it is off screen.
  */
 export function DocumentText({
@@ -71,11 +74,11 @@ export function DocumentText({
 
   // Scrolling is a DOM side effect of the selection, not state.
   useEffect(() => {
-    selectedRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    selectedRef.current?.scrollIntoView({ block: "nearest" });
   }, [selectedId]);
 
   return (
-    <pre className="m-0 min-w-max px-4.5 pt-4 pb-6 font-mono text-code leading-5.5 tracking-normal whitespace-pre">
+    <pre className="m-0 px-4.5 pt-4 pb-6 font-mono text-code leading-5.5 tracking-normal wrap-anywhere whitespace-pre-wrap">
       {segment(text, values).map((part) => {
         if (part.kind === "text") return part.text;
         const selected = part.value.id === selectedId;

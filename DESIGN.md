@@ -96,9 +96,10 @@ breakpoint) the panes stack and the page scrolls; the text pane caps at 320px.
 - Pane strip: one line under the head, `px-4 py-2`, toned 16px glyph, `text-ui` muted.
 - Pane foot (review pane only): 56px, `px-4`, top hairline. It holds every action.
 - Left pane (`bg-surface-sunken`): "Parsed text", file name, legend; then the version's own
-  `parsedText`, mono, unwrapped (`whitespace-pre`), every located quote marked. A mark is 18px
-  tall inside the 22px line, so marks on adjacent lines never touch, with 4px side padding
-  cancelled by an equal negative margin to keep the columns aligned.
+  `parsedText`, mono, line breaks kept and long lines wrapped (`whitespace-pre-wrap`), so the pane
+  never scrolls sideways and no quote sits off screen. Every located quote is marked. A mark is
+  18px tall in the 22px line, so marks on adjacent lines never touch, is never wider than the pane
+  (a longer quote wraps inside its box), and has 4px side padding cancelled by an equal negative margin to keep the columns aligned.
 - Right pane, top to bottom: progress head (`N of M to review`, 88×6 meter, breakdown),
   strips, the field list (max 46% height, scrolls), the inspector (scrolls), error strips,
   the action bar.
