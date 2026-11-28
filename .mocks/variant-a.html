@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doc review mock · Variant A · Split view</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap">
+<style>
+/* Tokens copied from statefold apps/platform/app/styles.css (Graphite light :root, Graphite .dark).
+   Class names below mirror the shadcn primitive each one stands for (data-slot names), so the
+   picked variant maps straight onto Card, Table, Badge, Button, Empty, Alert, Field, Tabs, Sheet,
+   Dialog, Kbd, Item. */
+:root {
+  color-scheme: light;
+  --font-sans: "Geist", "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --background: oklch(0.96 0.003 270);
+  --foreground: oklch(0.2 0.006 270);
+  --panel: oklch(1 0.0015 270);
+  --popover: oklch(1 0.0015 270);
+  --surface-sunken: oklch(0.955 0.003 270);
+  --surface-raised: oklch(0.945 0.003 270);
+  --accent: oklch(0.94 0.0036 270);
+  --border: oklch(0.915 0.0039 270);
+  --input: oklch(0.88 0.0045 270);
+  --muted-foreground: oklch(0.5 0.0075 270);
+  --faint-foreground: oklch(0.66 0.006 270);
+  --primary-foreground: oklch(1 0.0015 270);
+  --brand: oklch(0.53 0.21 268);
+  --brand-foreground: oklch(0.99 0 0);
+  --ring: color-mix(in oklab, var(--brand) 60%, transparent);
+  --destructive: oklch(0.55 0.19 27);
+  --success: oklch(0.53 0.12 160);
+  --status-warning: oklch(0.555 0.13 65);
+  --status-info: oklch(0.5 0.1 240);
+  --status-pending: oklch(0.5 0.012 260);
+  --status-progress: oklch(0.52 0.08 195);
+  --status-working: oklch(0.53 0.1 220);
+  --status-ready: oklch(0.52 0.17 285);
+  --status-success: var(--success);
+  --status-danger: var(--destructive);
+  --card: var(--panel);
+  --primary: var(--foreground);
+  --highlight-top: rgb(255 255 255 / 85%);
+  --edge-shadow: inset 0 0.5px 0 0 var(--highlight-top), 0 0 0 0.5px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 6%);
+  --panel-shadow: 0 0 0 0.5px rgb(0 0 0 / 9%), 0 1px 2px rgb(0 0 0 / 4%);
+  --plate-shadow: inset 0 0 0 1px rgb(0 0 0 / 9%), 0 1px 1px rgb(0 0 0 / 4%);
+  --raised-shadow: inset 0 0.5px 0 0 var(--highlight-top), 0 0 0 0.5px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 6%), 0 8px 24px -8px rgb(0 0 0 / 12%);
+  --overlay-shadow: inset 0 0.5px 0 0 var(--highlight-top), 0 0 0 0.5px rgb(0 0 0 / 14%), 0 2px 4px rgb(0 0 0 / 6%), 0 16px 40px -12px rgb(0 0 0 / 22%);
+  --control-highlight: inset 0 0 0 0.5px rgb(255 255 255 / 22%), 0 0 0 0.5px rgb(0 0 0 / 18%), 0 1px 2px rgb(0 0 0 / 14%);
+  --control-sheen: linear-gradient(rgb(255 255 255 / 14%), rgb(255 255 255 / 0%));
+  --inset-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 11%), inset 0 1px 2px rgb(0 0 0 / 5%);
+  --inset-hover-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 20%), inset 0 1px 2px rgb(0 0 0 / 6%);
+  --plate: var(--panel);
+  --track: rgb(0 0 0 / 5%);
+  --track-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 6%);
+  --thumb: var(--panel);
+  --thumb-shadow: 0 0 0 0.5px rgb(0 0 0 / 10%), 0 1px 2px rgb(0 0 0 / 8%), 0 6px 14px -8px rgb(0 0 0 / 22%);
+  --overlay-backdrop: rgb(15 15 20 / 32%);
+  --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px; --radius-xl: 14px; --radius-2xl: 16px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Quote highlight: brand-tinted mark; the focused quote is stronger. Lives in the primitive. */
+  --mark: color-mix(in oklab, var(--status-warning) 18%, transparent);
+  --mark-strong: color-mix(in oklab, var(--brand) 22%, transparent);
+  --mark-ring: color-mix(in oklab, var(--brand) 55%, transparent);
+}
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.14 0.003 270);
+  --foreground: oklch(0.96 0.0018 270);
+  --panel: oklch(0.18 0.003 270);
+  --popover: oklch(0.25 0.003 270);
+  --surface-sunken: oklch(0.215 0.003 270);
+  --surface-raised: oklch(0.24 0.003 270);
+  --accent: oklch(0.24 0.003 270);
+  --border: rgb(255 255 255 / 8%);
+  --input: rgb(255 255 255 / 12%);
+  --muted-foreground: oklch(0.72 0.0048 270);
+  --faint-foreground: oklch(0.56 0.0042 270);
+  --primary-foreground: oklch(0.14 0.003 270);
+  --brand: oklch(0.57 0.2 268);
+  --ring: color-mix(in oklab, var(--brand) 70%, transparent);
+  --destructive: oklch(0.7 0.17 25);
+  --success: oklch(0.75 0.14 160);
+  --status-warning: oklch(0.8 0.13 78);
+  --status-info: oklch(0.75 0.1 240);
+  --status-pending: oklch(0.72 0.01 260);
+  --status-progress: oklch(0.78 0.09 195);
+  --status-working: oklch(0.8 0.11 210);
+  --status-ready: oklch(0.74 0.13 290);
+  --highlight-top: rgb(255 255 255 / 10%);
+  --edge-shadow: 0 0 0 0.5px rgb(255 255 255 / 10%), 0 -0.5px 0 0 rgb(255 255 255 / 10%);
+  --panel-shadow: 0 0 0 0.5px rgb(255 255 255 / 8%);
+  --plate-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
+  --raised-shadow: 0 0 0 0.5px rgb(255 255 255 / 16%), 0 -0.5px 0 0 var(--highlight-top), 0 1px 2px rgb(0 0 0 / 40%), 0 10px 28px -10px rgb(0 0 0 / 55%);
+  --overlay-shadow: 0 0 0 0.5px rgb(255 255 255 / 18%), 0 -0.5px 0 0 var(--highlight-top), 0 2px 4px rgb(0 0 0 / 35%), 0 20px 48px -12px rgb(0 0 0 / 65%);
+  --control-highlight: inset 0 0 0 0.5px rgb(255 255 255 / 22%), 0 0 0 0.5px rgb(0 0 0 / 20%), 0 1px 2px rgb(0 0 0 / 30%);
+  --control-sheen: linear-gradient(rgb(255 255 255 / 16%), rgb(255 255 255 / 0%));
+  --inset-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 8%), inset 0 1px 2px rgb(0 0 0 / 30%);
+  --inset-hover-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 15%), inset 0 1px 2px rgb(0 0 0 / 30%);
+  --plate: rgb(255 255 255 / 8%);
+  --track: rgb(0 0 0 / 36%);
+  --track-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 8%), inset 0 1px 2px rgb(0 0 0 / 30%);
+  --thumb: rgb(255 255 255 / 7.5%);
+  --thumb-shadow: 0 0 0 0.5px rgb(255 255 255 / 14%), 0 -0.5px 0 0 rgb(255 255 255 / 13%), 0 8px 20px -8px rgb(0 0 0 / 70%);
+  --overlay-backdrop: rgb(0 0 0 / 55%);
+  --mark: color-mix(in oklab, var(--status-warning) 20%, transparent);
+  --mark-strong: color-mix(in oklab, var(--brand) 38%, transparent);
+  --mark-ring: color-mix(in oklab, var(--brand) 75%, transparent);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font-sans); font-weight: 450; font-size: 14px; line-height: 20px;
+  letter-spacing: -0.01em; background: var(--background); color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: color-mix(in oklab, var(--brand) 32%, transparent); }
+button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+.mono { font-family: var(--font-mono); letter-spacing: 0; }
+.num { font-variant-numeric: tabular-nums; }
+.xs { font-size: 12px; line-height: 16px; }
+.ui { font-size: 13px; line-height: 18px; }
+.sm { font-size: 14px; line-height: 20px; }
+.muted { color: var(--muted-foreground); }
+.faint { color: var(--faint-foreground); }
+.medium { font-weight: 550; }
+.row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.grow { flex: 1; min-width: 0; }
+.trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hidden { display: none !important; }
+svg.i { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.xs svg.i, .badge svg.i { width: 14px; height: 14px; }
+
+/* Button */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px;
+  padding: 0 12px; border: 0; border-radius: var(--radius-lg); cursor: pointer; white-space: nowrap;
+  font-size: 14px; font-weight: 500; transition: background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+}
+.btn:active { transform: scale(0.98); }
+.btn:focus-visible, .tab:focus-visible, .item:focus-visible, .input:focus-visible, .textarea:focus-visible, .select:focus-visible {
+  outline: 2px solid var(--ring); outline-offset: 1px;
+}
+.btn[data-variant="default"] { background: var(--brand) var(--control-sheen); color: var(--brand-foreground); box-shadow: var(--control-highlight); }
+.btn[data-variant="default"]:hover { background-color: color-mix(in oklab, var(--brand) 90%, black); }
+.btn[data-variant="outline"] { background: color-mix(in oklab, var(--foreground) 6%, var(--panel)); box-shadow: var(--edge-shadow); }
+.btn[data-variant="outline"]:hover { background: color-mix(in oklab, var(--foreground) 10%, var(--panel)); }
+.btn[data-variant="ghost"] { background: transparent; color: var(--muted-foreground); }
+.btn[data-variant="ghost"]:hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); color: var(--foreground); }
+.btn[data-variant="ghost"][aria-pressed="true"] { background: var(--plate); box-shadow: var(--plate-shadow); color: var(--foreground); }
+.btn[data-variant="link"] { background: none; height: auto; padding: 0; color: var(--brand); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+.btn[data-variant="link"]:active { transform: none; }
+.btn[data-size="sm"] { height: 32px; padding: 0 10px; font-size: 13px; }
+.btn[data-size="xs"] { height: 24px; padding: 0 8px; font-size: 12px; border-radius: var(--radius-md); gap: 4px; }
+.btn[data-size="xs"] svg.i { width: 12px; height: 12px; }
+.btn[data-size="icon-sm"] { width: 32px; height: 32px; padding: 0; }
+.btn:disabled { opacity: .5; pointer-events: none; }
+
+/* Badge / StatusBadge: glyph + word; fill only in dense tables */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; color: var(--muted-foreground);
+}
+.badge[data-tone] { color: var(--tone); }
+.badge[data-fill] { background: color-mix(in oklab, var(--tone, var(--muted-foreground)) 12%, transparent); }
+.badge[data-variant="outline"] { box-shadow: inset 0 0 0 1px var(--border); color: var(--muted-foreground); }
+[data-tone="success"] { --tone: var(--status-success); }
+[data-tone="danger"] { --tone: var(--status-danger); }
+[data-tone="warning"] { --tone: var(--status-warning); }
+[data-tone="info"] { --tone: var(--status-info); }
+[data-tone="pending"] { --tone: var(--status-pending); }
+[data-tone="working"] { --tone: var(--status-working); }
+[data-tone="ready"] { --tone: var(--status-ready); }
+[data-tone="progress"] { --tone: var(--status-progress); }
+.dot { width: 6px; height: 6px; border-radius: 99px; background: currentColor; flex-shrink: 0; }
+.spinner { width: 14px; height: 14px; border-radius: 99px; border: 1.75px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-right-color: currentColor; opacity: .6; } }
+
+/* Card / outlined group (ItemGroup variant="surface") */
+.card { background: var(--card); border-radius: var(--radius-xl); box-shadow: var(--panel-shadow); min-width: 0; }
+.card > .card-header { padding: 14px 16px 0; }
+.card > .card-content { padding: 14px 16px; }
+.group { background: var(--card); border-radius: var(--radius-xl); box-shadow: var(--panel-shadow); overflow: hidden; }
+.group > * + * { border-top: 1px solid var(--border); }
+.item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-width: 0; text-align: left; width: 100%; background: transparent; border: 0; }
+button.item, a.item { cursor: pointer; }
+button.item:hover, a.item:hover, .item[data-hover]:hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); }
+.item[aria-current="true"], .item[data-selected="true"] { background: var(--plate); box-shadow: var(--plate-shadow); }
+
+/* Table */
+.table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 18px; }
+.table th { text-align: left; font-weight: 500; color: var(--muted-foreground); font-size: 12px; padding: 8px 12px; white-space: nowrap; border-bottom: 1px solid var(--border); }
+.table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.table tr:last-child td { border-bottom: 0; }
+.table tbody tr[data-click] { cursor: pointer; }
+.table tbody tr[data-click]:hover td { background: color-mix(in oklab, var(--foreground) 4%, transparent); }
+.table th.r, .table td.r { text-align: right; }
+
+/* Tabs: segmented track + thumb */
+.tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-lg); background: var(--track); box-shadow: var(--track-shadow); }
+.tab { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--muted-foreground); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.tab:hover { color: var(--foreground); }
+.tab[aria-selected="true"] { background: var(--thumb); box-shadow: var(--thumb-shadow); color: var(--foreground); }
+.tab .count { color: var(--faint-foreground); font-variant-numeric: tabular-nums; font-size: 12px; }
+
+/* Alert: unboxed notice row */
+.alert { display: flex; gap: 10px; align-items: flex-start; }
+.alert > svg.i, .alert > .spinner, .alert > .dot { margin-top: 2px; color: var(--tone, var(--muted-foreground)); }
+.alert > .dot { margin-top: 7px; }
+.alert-title { font-size: 14px; font-weight: 550; }
+.alert-desc { font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+
+/* Empty */
+.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; padding: 48px 24px; flex: 1; }
+.empty-media { width: 40px; height: 40px; border-radius: var(--radius-lg); display: grid; place-items: center; background: var(--surface-sunken); box-shadow: var(--inset-shadow); color: var(--muted-foreground); margin-bottom: 6px; }
+.empty-title { font-size: 14px; font-weight: 550; }
+.empty-desc { font-size: 13px; color: var(--muted-foreground); max-width: 360px; margin-bottom: 8px; }
+
+/* Field, Input, Textarea, Select */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: 13px; font-weight: 500; }
+.field-desc { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.input, .textarea, .select { width: 100%; border: 0; border-radius: var(--radius-lg); background: var(--surface-sunken); box-shadow: var(--inset-shadow); padding: 0 10px; height: 36px; font-size: 14px; }
+.input:hover, .textarea:hover, .select:hover { box-shadow: var(--inset-hover-shadow); }
+.textarea { height: auto; min-height: 64px; padding: 8px 10px; resize: vertical; }
+.input::placeholder, .textarea::placeholder { color: var(--faint-foreground); }
+.input[type="file"] { padding: 6px 10px; font-size: 13px; }
+.select { appearance: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--muted-foreground) 50%), linear-gradient(135deg, var(--muted-foreground) 50%, transparent 50%); background-position: calc(100% - 15px) 16px, calc(100% - 11px) 16px; background-size: 4px 4px; background-repeat: no-repeat; padding-right: 28px; }
+
+/* Kbd */
+.kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--radius-sm); font-size: 11px; font-family: var(--font-mono); color: var(--muted-foreground); background: color-mix(in oklab, var(--foreground) 6%, var(--panel)); box-shadow: var(--edge-shadow); }
+
+/* Dialog + Sheet */
+.overlay { position: fixed; inset: 0; background: var(--overlay-backdrop); z-index: 50; display: flex; align-items: center; justify-content: center; animation: fade 200ms var(--ease-out); }
+.dialog { width: min(440px, calc(100vw - 32px)); background: var(--popover); border-radius: var(--radius-2xl); box-shadow: var(--overlay-shadow); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.dialog-title { font-size: 16px; font-weight: 600; }
+.dialog-footer { display: flex; justify-content: flex-end; gap: 8px; }
+.overlay[data-sheet] { justify-content: flex-end; align-items: stretch; }
+.sheet { width: min(520px, 100vw); background: var(--popover); box-shadow: var(--overlay-shadow); padding: 20px; display: flex; flex-direction: column; gap: 16px; overflow: auto; animation: slide 250ms var(--ease-drawer); border-radius: var(--radius-2xl) 0 0 var(--radius-2xl); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes slide { from { transform: translateX(24px); opacity: 0; } }
+
+/* Parsed text well and quote marks */
+.textwell { font-family: var(--font-mono); letter-spacing: 0; font-size: 12.5px; line-height: 20px; white-space: pre; overflow: auto; background: var(--surface-sunken); box-shadow: var(--inset-shadow); border-radius: var(--radius-xl); padding: 14px 16px; tab-size: 4; }
+mark.q { background: var(--mark); color: inherit; border-radius: 3px; padding: 1px 0; cursor: pointer; }
+mark.q[data-on="true"] { background: var(--mark-strong); box-shadow: 0 0 0 1.5px var(--mark-ring); }
+mark.q[data-tone="success"] { background: color-mix(in oklab, var(--status-success) 14%, transparent); }
+mark.q[data-tone="success"][data-on="true"] { background: var(--mark-strong); }
+
+/* Mock controls: a fixed strip that is clearly not part of the product */
+.mockbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 16px; background: color-mix(in oklab, var(--status-ready) 9%, var(--background)); border-bottom: 1px dashed color-mix(in oklab, var(--status-ready) 45%, transparent); font-size: 12px; }
+.mockbar .label { font-family: var(--font-mono); letter-spacing: 0; color: var(--status-ready); font-weight: 600; text-transform: uppercase; font-size: 11px; }
+.mockbar select { height: 28px; font-size: 12px; width: auto; padding-right: 26px; background-position: calc(100% - 14px) 12px, calc(100% - 10px) 12px; }
+.mockbar a { color: var(--muted-foreground); }
+.toast { position: fixed; right: 16px; bottom: 16px; z-index: 60; background: var(--popover); box-shadow: var(--overlay-shadow); border-radius: var(--radius-xl); padding: 10px 14px; font-size: 13px; display: flex; gap: 8px; align-items: center; animation: fade 150ms var(--ease-out); }
+
+/* App shell */
+.page { max-width: 1200px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+.page-header { display: flex; align-items: flex-start; gap: 16px; }
+.page-title { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
+.crumb { display: inline-flex; align-items: center; gap: 4px; color: var(--muted-foreground); font-size: 13px; cursor: pointer; background: none; border: 0; padding: 0; }
+.crumb:hover { color: var(--foreground); }
+.sep { color: var(--faint-foreground); }
+.versions .tab { height: 24px; padding: 0 8px; font-size: 12px; }
+
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ---------- Fixture data (texts extracted from fixtures/documents/*.pdf) ---------- */
+const TEXTS = {
+ "invoice_v1": "MERIDIAN OFFICE SUPPLIES LLC\n482 Commerce Way, Suite 210\nEastport, CA 94702\n\nINVOICE\n\nInvoice Number: INV-2025-0847\nIssue Date: 2025-09-14\nDue Date: 2025-10-14\nPayment Terms: Net 30\n\nBill To:\nLomi Labs Inc.\n900 Mission Street, Floor 5\nSan Francisco, CA 94103\n\nDescription                              Qty     Unit Price      Amount\n----------------------------------------------------------------------\nStanding desk, model SD-400               4        $589.00    $2,356.00\nErgonomic chair, model EC-220             4        $412.50    $1,650.00\nMonitor arm, dual, model MA-2             6         $89.00      $534.00\nDelivery and assembly                     1        $275.00      $275.00\n----------------------------------------------------------------------\n                                              Subtotal:       $4,815.00\n                                              Sales Tax (8.625%): $415.29\n                                              Total Due:      $5,230.29\n\nPlease reference the invoice number on all payments.\nPayments by ACH to the account on file. A late fee of 1.5% per month\napplies to balances outstanding past the due date.",
+ "invoice_v2": "MERIDIAN OFFICE SUPPLIES LLC\n482 Commerce Way, Suite 210\nEastport, CA 94702\n\nINVOICE (REVISED)\n\nInvoice Number: INV-2025-0847\nIssue Date: 2025-09-14\nDue Date: 2025-11-13\nPayment Terms: Net 60\n\nBill To:\nLomi Labs Inc.\n900 Mission Street, Floor 5\nSan Francisco, CA 94103\n\nDescription                              Qty     Unit Price      Amount\n----------------------------------------------------------------------\nStanding desk, model SD-400               4        $589.00    $2,356.00\nErgonomic chair, model EC-220             6        $412.50    $2,475.00\nMonitor arm, dual, model MA-2             6         $89.00      $534.00\nDelivery and assembly                     1        $275.00      $275.00\n----------------------------------------------------------------------\n                                              Subtotal:       $5,640.00\n                                              Sales Tax (8.625%): $486.45\n                                              Total Due:      $6,126.45\n\nThis revised invoice supersedes the version issued on 2025-09-14 and\nreflects two additional ergonomic chairs and updated payment terms.\nPlease reference the invoice number on all payments.\nPayments by ACH to the account on file. A late fee of 1.5% per month\napplies to balances outstanding past the due date.",
+ "lease_v1": "RESIDENTIAL LEASE AGREEMENT (EXCERPT)\n\nPremises: 1200 Harbor Street, Unit 4B, Eastport, CA 94701\n\n1. PARTIES. This Lease Agreement is entered into between Harborview\nResidential LP (\"Landlord\") and Dana Okafor (\"Tenant\").\n\n2. TERM. The initial term of this Lease shall be twenty-four (24)\nmonths, commencing on March 1, 2025 and ending on February 28, 2027,\nunless terminated earlier in accordance with this Agreement.\n\n3. RENT. Tenant shall pay Landlord monthly rent of $2,350.00, due on\nthe first day of each calendar month. Rent received after the fifth\nday of the month is subject to a late charge of $75.00.\n\n4. SECURITY DEPOSIT. Upon execution of this Agreement, Tenant shall\ndeposit with Landlord the sum of $3,525.00 as a security deposit,\nto be held and disbursed in accordance with applicable law.\n\n5. UTILITIES. Tenant is responsible for electricity, gas, and\ninternet service. Landlord pays for water, sewer, and refuse\ncollection.\n\n6. OCCUPANCY. The Premises shall be occupied solely by Tenant and\none additional registered occupant. Subletting requires Landlord's\nprior written consent.",
+ "report_v1": "EASTPORT RENTAL MARKET REPORT (EXCERPT)\nPrepared by Shoreline Market Analytics\n\nReporting Period: Q3 2025\nMarket Area: Eastport-Harborview Submarket\n\nMARKET OVERVIEW\n\nThe Eastport-Harborview Submarket continued to tighten through the\nthird quarter. The overall vacancy rate declined to 4.2%, down from\n4.9% in the prior quarter, driven by steady absorption of the two\nprojects delivered in late 2024 and no new completions this quarter.\n\nAverage asking rent for a one-bedroom unit reached $1,985 per month,\na year-over-year increase of 3.8%. Two-bedroom units averaged $2,540\nper month over the same period. Concessions remain limited to\nselect lease-ups, with most stabilized properties offering none.\n\nSUPPLY\n\nNo new units were delivered in Q3. One project of 96 units at\nDockside Commons remains under construction, with completion\nexpected in Q2 2026. No additional projects have broken ground\nthis year, suggesting constrained supply through at least 2027.\n\nOUTLOOK\n\nShoreline Market Analytics expects vacancy to remain below 5%\nthrough the next four quarters, with rent growth moderating toward\n3% as affordability pressure builds at the upper end of the market."
+};
+const FIELDS = {
+  invoice: [["invoice_number","string"],["issue_date","date"],["due_date","date"],["vendor_name","string"],["total_amount","money"]],
+  lease: [["tenant_name","string"],["monthly_rent","money"],["security_deposit","money"],["lease_start","date"],["term_months","number"]],
+  market_report: [["report_quarter","string"],["market_area","string"],["vacancy_rate","percent"],["average_rent_1br","money"],["year_over_year_rent_growth","percent"],["median_household_income","money"]],
+};
+const TYPE_LABEL = { invoice: "Invoice", lease: "Lease", market_report: "Market report" };
+const FILE_FOR = { invoice_v1: "invoice-001.pdf", invoice_v2: "invoice-001.v2.pdf", lease_v1: "lease-excerpt-001.pdf", report_v1: "market-report-excerpt-001.pdf" };
+const GAP_NOT_FOUND = "Quote not found verbatim in this version's text";
+const GAP_ABSENT = "Field not present in document";
+
+/* What the worker stores per extraction: value + verbatim quote, or a gap with a reason. */
+const EXTRACTIONS = {
+  invoice_v1: {
+    invoice_number: { value: "INV-2025-0847", quote: "Invoice Number: INV-2025-0847" },
+    issue_date: { value: "2025-09-14", quote: "Issue Date: 2025-09-14" },
+    due_date: { value: "2025-10-14", quote: "Due Date: 2025-10-14" },
+    vendor_name: { value: "MERIDIAN OFFICE SUPPLIES LLC", quote: "MERIDIAN OFFICE SUPPLIES LLC" },
+    total_amount: { value: "$5,230.29", quote: "Total Due: $5,230.29" },
+  },
+  invoice_v2: {
+    invoice_number: { value: "INV-2025-0847", quote: "Invoice Number: INV-2025-0847" },
+    issue_date: { value: "2025-09-14", quote: "Issue Date: 2025-09-14" },
+    due_date: { value: "2025-11-13", quote: "Due Date: 2025-11-13" },
+    vendor_name: { value: "MERIDIAN OFFICE SUPPLIES LLC", quote: "MERIDIAN OFFICE SUPPLIES LLC" },
+    total_amount: { value: "$6,126.45", quote: "Total Due: $6,126.45" },
+  },
+  lease_v1: {
+    tenant_name: { value: "Dana Okafor", quote: 'Dana Okafor ("Tenant")' },
+    monthly_rent: { value: "$2,350.00", quote: "Tenant shall pay Landlord monthly rent of $2,350.00" },
+    security_deposit: { value: "$3,525.00", quote: "the sum of $3,525.00 as a security deposit" },
+    lease_start: { value: "2025-03-01", quote: "commencing on March 1, 2025" },
+    term_months: { value: "24", quote: "twenty-four (24) months" },
+  },
+  report_v1: {
+    report_quarter: { value: "Q3 2025", quote: "Reporting Period: Q3 2025" },
+    market_area: { value: "Eastport-Harborview Submarket", quote: "Market Area: Eastport-Harborview Submarket" },
+    vacancy_rate: { value: "4.2%", quote: "The overall vacancy rate declined to 4.2%" },
+    average_rent_1br: { value: "$1,985", quote: "Average asking rent for a one-bedroom unit reached $1,985 per month" },
+    year_over_year_rent_growth: { value: null, reason: GAP_NOT_FOUND, rejectedQuote: "year-over-year rent growth of 3.8%" },
+    median_household_income: { value: null, reason: GAP_ABSENT },
+  },
+};
+
+/* ---------- Evidence helpers: whitespace-collapsed, NFC, like the invariant ---------- */
+const norm = (s) => s.normalize("NFC").replace(/\s+/g, " ").trim();
+const quoteIn = (quote, text) => !!quote && norm(text).includes(norm(quote));
+const quoteRegex = (quote) => new RegExp(norm(quote).split(" ").map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+"));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* Full text with every value's quote wrapped in <mark data-field>. */
+function markedText(text, values, focusField) {
+  const spans = [];
+  for (const v of values) {
+    if (!v.quote) continue;
+    const m = quoteRegex(v.quote).exec(text);
+    if (m) spans.push({ s: m.index, e: m.index + m[0].length, v });
+  }
+  spans.sort((a, b) => a.s - b.s);
+  let out = "", at = 0;
+  for (const sp of spans) {
+    if (sp.s < at) continue;
+    out += esc(text.slice(at, sp.s));
+    const tone = sp.v.status === "pending" ? "" : ' data-tone="success"';
+    out += `<mark class="q" data-field="${sp.v.field}" data-on="${sp.v.field === focusField}"${tone} title="${sp.v.field}">${esc(text.slice(sp.s, sp.e))}</mark>`;
+    at = sp.e;
+  }
+  return out + esc(text.slice(at));
+}
+/* A few lines around one quote, for compact evidence. */
+function contextLines(text, quote, pad = 2) {
+  const m = quote && quoteRegex(quote).exec(text);
+  if (!m) return null;
+  const lines = text.split("\n");
+  let pos = 0, first = 0, last = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const end = pos + lines[i].length;
+    if (m.index >= pos && m.index <= end) first = i;
+    if (m.index + m[0].length >= pos && m.index + m[0].length <= end + 1) { last = i; break; }
+    pos = end + 1;
+  }
+  const a = Math.max(0, first - pad), b = Math.min(lines.length - 1, last + pad);
+  const slice = lines.slice(a, b + 1).join("\n");
+  const mm = quoteRegex(quote).exec(slice);
+  const html = esc(slice.slice(0, mm.index)) + `<mark class="q" data-on="true">${esc(mm[0])}</mark>` + esc(slice.slice(mm.index + mm[0].length));
+  return { html, from: a + 1, to: b + 1 };
+}
+
+/* ---------- Building a version: validate evidence, then apply the carry-over rule ---------- */
+let uid = 0;
+function buildValues(type, key, prevVersion) {
+  const text = TEXTS[key];
+  return FIELDS[type].map(([field, ftype]) => {
+    const x = EXTRACTIONS[key][field] || { value: null, reason: GAP_ABSENT };
+    let v = { id: "v" + ++uid, field, ftype, value: x.value, quote: x.quote || null, reason: x.reason || null, rejectedQuote: x.rejectedQuote || null, review: null, previous: null, changed: false };
+    if (v.value !== null && !quoteIn(v.quote, text)) { v = { ...v, value: null, rejectedQuote: v.quote, quote: null, reason: GAP_NOT_FOUND }; }
+    const p = prevVersion && prevVersion.values.find((pv) => pv.field === field);
+    if (p) {
+      const same = v.value !== null && p.value === v.value && quoteIn(p.quote, text);
+      if (same && p.review) v.review = { ...p.review, carried: true, from: prevVersion.n };
+      else if (!same) { v.changed = true; v.previous = { version: prevVersion.n, value: p.value, quote: p.quote, reason: p.reason, review: p.review }; }
+    }
+    return v;
+  });
+}
+function statusOf(v) { if (!v.review) return "pending"; if (v.review.carried) return "carried"; return v.review.kind; }
+function counts(version) {
+  const c = { pending: 0, approved: 0, corrected: 0, carried: 0, gaps: 0, changed: 0, total: 0 };
+  if (!version || !version.values) return null;
+  for (const v of version.values) { c[statusOf(v)]++; c.total++; if (v.value === null && !v.review) c.gaps++; if (v.changed && !v.review) c.changed++; }
+  return c;
+}
+function withStatus(values) { return values.map((v) => ({ ...v, status: statusOf(v) })); }
+const approve = (v, at = "just now") => { v.review = { kind: "approved", at }; };
+const correct = (v, value, note, at = "just now") => { v.review = { kind: "corrected", value, note: note || "", at }; };
+
+/* ---------- Documents and scenarios ---------- */
+function mkDoc(id, type, title, uploaded) { return { id, type, title, uploaded, versions: [], current: 0 }; }
+function addVersion(doc, key, status, extra = {}) {
+  const n = doc.versions.length + 1;
+  const ver = { n, key, file: FILE_FOR[key], status, uploaded: extra.uploaded || doc.uploaded, ...extra };
+  if (status === "extracted") ver.values = buildValues(doc.type, key, doc.versions.filter((x) => x.status === "extracted").slice(-1)[0]);
+  doc.versions.push(ver); doc.current = n; return ver;
+}
+const cur = (doc) => doc.versions[doc.current - 1];
+const val = (ver, field) => ver.values.find((v) => v.field === field);
+
+function seedInvoice(state) {
+  const d = mkDoc("doc-invoice-001", "invoice", "Invoice — Meridian Office Supplies", "Nov 27, 09:12");
+  const v1 = addVersion(d, "invoice_v1", "extracted", { attempts: 1, extractedAt: "Nov 27, 09:12" });
+  if (state === "partial" || state === "full") {
+    approve(val(v1, "invoice_number"), "Nov 27, 10:02"); approve(val(v1, "issue_date"), "Nov 27, 10:02");
+    correct(val(v1, "vendor_name"), "Meridian Office Supplies LLC", "Use the vendor's name as registered, not the letterhead capitals.", "Nov 27, 10:04");
+  }
+  if (state === "full") { approve(val(v1, "due_date"), "Nov 27, 10:05"); approve(val(v1, "total_amount"), "Nov 27, 10:05"); }
+  return d;
+}
+function invoiceAfterV2() {
+  const d = seedInvoice("full");
+  addVersion(d, "invoice_v2", "extracted", { uploaded: "Nov 27, 14:40", attempts: 1, extractedAt: "Nov 27, 14:40" });
+  return d;
+}
+function invoiceSuperseded() {
+  const d = mkDoc("doc-invoice-001", "invoice", "Invoice — Meridian Office Supplies", "Nov 27, 09:12");
+  addVersion(d, "invoice_v1", "superseded", { supersededBy: 2, attempts: 1, note: "v2 arrived while v1 was extracting. The v1 attempt was cancelled; its late result cannot touch v2." });
+  addVersion(d, "invoice_v2", "extracting", { uploaded: "Nov 27, 09:13", attempt: 1, started: "8 s ago" });
+  return d;
+}
+function seedLease(state) {
+  const d = mkDoc("doc-lease-001", "lease", "Lease excerpt — 1200 Harbor Street, Unit 4B", "Nov 27, 09:12");
+  if (state === "queued") { addVersion(d, "lease_v1", "queued"); return d; }
+  if (state === "extracting") { addVersion(d, "lease_v1", "extracting", { attempt: 1, started: "12 s ago" }); return d; }
+  const v = addVersion(d, "lease_v1", "extracted", { attempts: 1, extractedAt: "Nov 27, 09:13" });
+  if (state === "partial") { approve(val(v, "tenant_name"), "Nov 27, 11:20"); approve(val(v, "monthly_rent"), "Nov 27, 11:21"); }
+  return d;
+}
+function seedReport(state) {
+  const d = mkDoc("doc-report-001", "market_report", "Market report excerpt — Eastport Rental Market, Q3", "Nov 27, 09:12");
+  if (state === "queued") { addVersion(d, "report_v1", "queued"); return d; }
+  if (state === "failed") { addVersion(d, "report_v1", "failed", { attempts: 3, reason: "LLM request timed out on all 3 attempts (last: Nov 27, 09:16). Prompt and raw responses are stored on each attempt." }); return d; }
+  addVersion(d, "report_v1", "extracted", { attempts: 1, extractedAt: "Nov 27, 09:13" });
+  return d;
+}
+function manyDocs() {
+  const docs = [seedInvoice("partial"), seedLease("extracting"), seedReport("pending")];
+  const kinds = [["invoice","invoice_v1"],["lease","lease_v1"],["market_report","report_v1"]];
+  const states = ["extracted-full","extracted","extracted-partial","queued","extracted","extracting","failed","extracted-full","extracted","extracted-partial"];
+  const times = ["Nov 26, 17:40","Nov 26, 16:02","Nov 26, 15:55","Nov 26, 14:31","Nov 26, 11:08","Nov 26, 10:47","Nov 25, 18:20","Nov 25, 16:12","Nov 25, 15:03","Nov 25, 12:44","Nov 25, 09:30","Nov 24, 17:58","Nov 24, 16:16","Nov 24, 14:09","Nov 24, 11:51","Nov 24, 10:05","Nov 23, 18:37","Nov 23, 15:22","Nov 23, 13:10","Nov 23, 10:48","Nov 22, 16:33"];
+  for (let i = 0; i < 21; i++) {
+    const [type, key] = kinds[i % 3]; const st = states[i % states.length];
+    const d = mkDoc("doc-up-" + (i + 1), type, FILE_FOR[key], times[i]);
+    if (i === 3) {
+      const v1 = addVersion(d, key, "extracted", { attempts: 1 }); v1.values.forEach((x) => approve(x));
+      addVersion(d, "invoice_v2", "extracted", { uploaded: "Nov 26, 12:00", attempts: 1 }); docs.push(d); continue;
+    }
+    if (st === "queued") addVersion(d, key, "queued");
+    else if (st === "extracting") addVersion(d, key, "extracting", { attempt: 2, started: "4 s ago" });
+    else if (st === "failed") addVersion(d, key, "failed", { attempts: 3, reason: i % 2 ? "LLM response did not match the field schema on all 3 attempts." : "Worker lease expired 3 times without a result." });
+    else {
+      const v = addVersion(d, key, "extracted", { attempts: 1 });
+      const vals = v.values.filter((x) => x.value !== null);
+      if (st === "extracted-full") v.values.forEach((x) => approve(x));
+      if (st === "extracted-partial") vals.slice(0, 2).forEach((x) => approve(x));
+    }
+    docs.push(d);
+  }
+  return docs;
+}
+
+const SCENARIOS = [
+  { id: "list-empty", group: "Document list", label: "Empty", screen: "list", docs: () => [] },
+  { id: "list-seeded", group: "Document list", label: "Seeded fixtures, mixed statuses", screen: "list", docs: () => [seedInvoice("partial"), seedLease("extracting"), seedReport("queued")] },
+  { id: "list-failed", group: "Document list", label: "Failed document with Retry", screen: "list", docs: () => [seedInvoice("partial"), seedLease("pending"), seedReport("failed")] },
+  { id: "list-v2", group: "Document list", label: "After invoice v2", screen: "list", docs: () => [invoiceAfterV2(), seedLease("partial"), seedReport("pending")] },
+  { id: "list-many", group: "Document list", label: "Many items (24)", screen: "list", docs: manyDocs },
+  { id: "d-queued", group: "Document detail", label: "Queued", screen: "detail", doc: "doc-lease-001", docs: () => [seedInvoice("partial"), seedLease("queued"), seedReport("pending")] },
+  { id: "d-extracting", group: "Document detail", label: "Extracting", screen: "detail", doc: "doc-lease-001", docs: () => [seedInvoice("partial"), seedLease("extracting"), seedReport("pending")] },
+  { id: "d-failed", group: "Document detail", label: "Failed + Retry", screen: "detail", doc: "doc-report-001", docs: () => [seedInvoice("partial"), seedLease("pending"), seedReport("failed")] },
+  { id: "d-pending", group: "Document detail", label: "Extracted, all pending (with gaps)", screen: "detail", doc: "doc-report-001", docs: () => [seedInvoice("partial"), seedLease("pending"), seedReport("pending")] },
+  { id: "d-partial", group: "Document detail", label: "Partially reviewed (with a correction)", screen: "detail", doc: "doc-invoice-001", docs: () => [seedInvoice("partial"), seedLease("partial"), seedReport("pending")] },
+  { id: "d-v2", group: "Document detail", label: "Invoice after v2: carried over vs changed", screen: "detail", doc: "doc-invoice-001", docs: () => [invoiceAfterV2(), seedLease("partial"), seedReport("pending")] },
+  { id: "d-v1ro", group: "Document detail", label: "Invoice v1, read-only (v2 is current)", screen: "detail", doc: "doc-invoice-001", view: 1, docs: () => [invoiceAfterV2(), seedLease("partial"), seedReport("pending")] },
+  { id: "d-superseded", group: "Document detail", label: "Superseded (v2 arrived while v1 extracting)", screen: "detail", doc: "doc-invoice-001", docs: () => [invoiceSuperseded(), seedLease("partial"), seedReport("pending")] },
+];
+
+/* ---------- Store ---------- */
+const S = { scenario: null, docs: [], screen: "list", docId: null, view: null, ui: {} };
+function loadScenario(id) {
+  const sc = SCENARIOS.find((s) => s.id === id) || SCENARIOS[1];
+  uid = 0;
+  Object.assign(S, { scenario: sc.id, docs: sc.docs(), screen: sc.screen, docId: sc.doc || null, view: sc.view || null, ui: {} });
+  location.hash = sc.id;
+  render();
+}
+const docById = (id) => S.docs.find((d) => d.id === id);
+const viewedVersion = (doc) => doc.versions[(S.view || doc.current) - 1];
+const isReadOnly = (doc, ver) => ver.n !== doc.current;
+function openDoc(id) { S.screen = "detail"; S.docId = id; S.view = null; S.ui = {}; render(); scrollTo(0, 0); }
+function backToList() { S.screen = "list"; S.view = null; S.ui = {}; render(); }
+
+/* Mock-only progression for Retry and uploads: queued -> extracting -> extracted. */
+function simulate(doc, n) {
+  const ver = doc.versions[n - 1];
+  setTimeout(() => { if (ver.status !== "queued") return; ver.status = "extracting"; ver.attempt = (ver.attempts || 0) + 1; ver.started = "just now"; render(); }, 1200);
+  setTimeout(() => {
+    if (ver.status !== "extracting" || doc.current !== n) return;
+    ver.status = "extracted"; ver.extractedAt = "just now";
+    const prev = doc.versions.slice(0, n - 1).filter((x) => x.status === "extracted").slice(-1)[0];
+    ver.values = buildValues(doc.type, ver.key, prev); render(); toast(`${doc.title}: v${n} extracted`);
+  }, 3600);
+}
+function retry(doc) { const v = cur(doc); v.status = "queued"; v.reason = null; v.attempts = 0; render(); simulate(doc, v.n); }
+function uploadNew(type, fileName) {
+  const key = { invoice: "invoice_v1", lease: "lease_v1", market_report: "report_v1" }[type];
+  const d = mkDoc("doc-new-" + Date.now(), type, fileName || FILE_FOR[key], "just now");
+  addVersion(d, key, "queued"); S.docs.unshift(d); render(); simulate(d, 1); toast("Uploaded. Extraction queued.");
+}
+function uploadVersion(doc) {
+  const key = doc.type === "invoice" ? "invoice_v2" : cur(doc).key;
+  const old = cur(doc);
+  if (old.status === "queued" || old.status === "extracting") { old.status = "superseded"; old.supersededBy = old.n + 1; old.note = `v${old.n + 1} arrived while v${old.n} was extracting. The v${old.n} attempt was cancelled; its late result cannot touch v${old.n + 1}.`; }
+  addVersion(doc, key, "queued", { uploaded: "just now" }); S.view = null; render(); simulate(doc, doc.current);
+  toast(`v${doc.current} uploaded. Extraction queued.`);
+}
+
+/* ---------- Shared view helpers ---------- */
+const I = {
+  check: '<circle cx="12" cy="12" r="9.25"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/>',
+  alert: '<circle cx="12" cy="12" r="9.25"/><path d="M12 8v4.5M12 16h.01"/>',
+  warn: '<path d="M10.3 4.3 2.9 17.2A2 2 0 0 0 4.6 20h14.8a2 2 0 0 0 1.7-2.8L13.7 4.3a2 2 0 0 0-3.4 0Z"/><path d="M12 9.5v4M12 17h.01"/>',
+  edit: '<path d="M14.5 5.5 18.5 9.5"/><path d="M4 20l1-4.5L15.8 4.7a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L8.5 19 4 20Z"/>',
+  upload: '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+  retry: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>',
+  next: '<path d="M9 6l6 6-6 6"/>',
+  doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>',
+  clock: '<circle cx="12" cy="12" r="9.25"/><path d="M12 7v5l3 2"/>',
+  carry: '<path d="M4 7h11a5 5 0 0 1 0 10H8"/><path d="M11 14l-3 3 3 3"/>',
+  diff: '<path d="M6 4v10M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path d="M18 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM18 8v4a4 4 0 0 1-4 4H8"/>',
+  gap: '<circle cx="12" cy="12" r="9.25" stroke-dasharray="3 3"/><path d="M9 12h6"/>',
+  text: '<path d="M4 6h16M4 10h16M4 14h10M4 18h7"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+};
+const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+
+function versionStatusBadge(ver, fill) {
+  const f = fill ? " data-fill" : "";
+  switch (ver.status) {
+    case "queued": return `<span class="badge" data-tone="pending"${f}><span class="dot"></span>Queued</span>`;
+    case "extracting": return `<span class="badge" data-tone="working"${f}><span class="spinner"></span>Extracting</span>`;
+    case "extracted": return `<span class="badge" data-tone="success"${f}>${icon("check")}Extracted</span>`;
+    case "failed": return `<span class="badge" data-tone="danger"${f}>${icon("alert")}Failed</span>`;
+    case "superseded": return `<span class="badge" data-tone="pending"${f}>${icon("layers")}Superseded</span>`;
+  }
+}
+function reviewBadge(v, fill) {
+  const f = fill ? " data-fill" : "";
+  const s = statusOf(v);
+  if (s === "carried") return `<span class="badge" data-tone="info"${f} title="Review carried over from v${v.review.from}: the v${v.review.from} quote is still in this version's text and the value is equal">${icon("carry")}Carried over · ${v.review.kind}</span>`;
+  if (s === "approved") return `<span class="badge" data-tone="success"${f}>${icon("check")}Approved</span>`;
+  if (s === "corrected") return `<span class="badge" data-tone="ready"${f}>${icon("edit")}Corrected</span>`;
+  if (v.value === null) return `<span class="badge" data-tone="warning"${f}>${icon("gap")}Gap · pending</span>`;
+  if (v.changed) return `<span class="badge" data-tone="warning"${f}>${icon("diff")}Changed · pending</span>`;
+  return `<span class="badge" data-tone="pending"${f}><span class="dot"></span>Pending</span>`;
+}
+function progressText(c, opts = {}) {
+  if (!c) return "";
+  const parts = [`<span${c.pending ? ' class="medium"' : ""}>${c.pending} pending</span>`, `${c.approved} approved`, `${c.corrected} corrected`, `${c.carried} carried over`];
+  return parts.join(' <span class="sep">·</span> ');
+}
+function prevReviewText(p) {
+  if (!p.review) return "not reviewed";
+  if (p.review.kind === "approved") return "approved";
+  return `corrected to ${p.review.value}`;
+}
+
+/* Mock bar, theme, toast, dialogs */
+function mockbar(extra = "") {
+  let opts = "", g = null;
+  for (const s of SCENARIOS) { if (s.group !== g) { if (g) opts += "</optgroup>"; g = s.group; opts += `<optgroup label="${g}">`; } opts += `<option value="${s.id}"${s.id === S.scenario ? " selected" : ""}>${s.label}</option>`; }
+  opts += "</optgroup>";
+  const dark = document.documentElement.classList.contains("dark");
+  return `<div class="mockbar"><span class="label">Mock</span><a href="index.html">All variants</a><span class="sep">·</span><span class="medium">${VARIANT_NAME}</span><span class="grow"></span>${extra}<span class="muted">State</span><select class="select" onchange="loadScenario(this.value)">${opts}</select><button class="btn" data-variant="outline" data-size="xs" onclick="toggleTheme()">${icon(dark ? "sun" : "moon")}${dark ? "Light" : "Dark"}</button></div>`;
+}
+function toggleTheme() { document.documentElement.classList.toggle("dark"); localStorage.setItem("mock-theme", document.documentElement.classList.contains("dark") ? "dark" : "light"); render(); }
+if (localStorage.getItem("mock-theme") === "dark" || (!localStorage.getItem("mock-theme") && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+let toastTimer;
+function toast(msg) { let t = document.getElementById("toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); } t.innerHTML = `${icon("check")}<span>${esc(msg)}</span>`; t.classList.remove("hidden"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), 2400); }
+function closeOverlay() { const o = document.getElementById("overlay"); if (o) o.remove(); }
+function overlay(html, sheet) {
+  closeOverlay();
+  const o = document.createElement("div"); o.id = "overlay"; o.className = "overlay"; if (sheet) o.dataset.sheet = "";
+  o.innerHTML = html; o.addEventListener("mousedown", (e) => { if (e.target === o) closeOverlay(); });
+  document.body.appendChild(o); const f = o.querySelector("[autofocus]"); if (f) f.focus();
+}
+function uploadDialog() {
+  overlay(`<form class="dialog" role="dialog" aria-label="Upload document" onsubmit="event.preventDefault();const t=this.type.value;const f=this.file.files[0];closeOverlay();uploadNew(t,f&&f.name)">
+    <div class="dialog-title">Upload document</div>
+    <div class="field"><label class="field-label" for="up-type">Type</label><select id="up-type" name="type" class="select"><option value="invoice">Invoice</option><option value="lease">Lease</option><option value="market_report">Market report</option></select><div class="field-desc">Decides which fields are extracted.</div></div>
+    <div class="field"><label class="field-label" for="up-file">PDF</label><input id="up-file" name="file" class="input" type="file" accept="application/pdf"></div>
+    <div class="dialog-footer"><button type="button" class="btn" data-variant="outline" onclick="closeOverlay()">Cancel</button><button class="btn" data-variant="default">${icon("upload")}Upload</button></div></form>`);
+}
+function versionDialog(docId) {
+  const d = docById(docId), c = cur(d), busy = c.status === "queued" || c.status === "extracting";
+  overlay(`<form class="dialog" role="dialog" aria-label="Upload new version" onsubmit="event.preventDefault();closeOverlay();uploadVersion(docById('${d.id}'))">
+    <div class="dialog-title">Upload new version</div>
+    <div class="col" style="gap:2px"><div class="sm medium">${esc(d.title)}</div><div class="ui muted">${TYPE_LABEL[d.type]} · current v${c.n} · this upload becomes v${c.n + 1}</div></div>
+    <div class="field"><label class="field-label" for="nv-file">PDF</label><input id="nv-file" class="input" type="file" accept="application/pdf"></div>
+    ${busy ? `<div class="alert" data-tone="warning">${icon("warn")}<div><div class="alert-title">v${c.n} is still ${c.status}</div><div class="alert-desc">Uploading supersedes it: v${c.n + 1} becomes current and is queued at once, and the v${c.n} attempt is cancelled.</div></div></div>`
+      : `<div class="field-desc">Reviews carry over where the v${c.n} quote is still in the new text and the value is equal. Everything else goes back to pending, shown beside its v${c.n} value.</div>`}
+    <div class="dialog-footer"><button type="button" class="btn" data-variant="outline" onclick="closeOverlay()">Cancel</button><button class="btn" data-variant="default">${icon("upload")}Upload v${c.n + 1}</button></div></form>`);
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeOverlay(); });
+window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id && id !== S.scenario) loadScenario(id); });
+
+/* Status block for a version without values (queued, extracting, failed, superseded). */
+function notReadyBlock(doc, ver) {
+  if (ver.status === "queued") return `<div class="alert" data-tone="pending"><span class="dot"></span><div><div class="alert-title">Queued</div><div class="alert-desc">Uploaded ${ver.uploaded}. Waiting for a worker; values appear when extraction finishes.</div></div></div>`;
+  if (ver.status === "extracting") return `<div class="alert" data-tone="working"><span class="spinner"></span><div><div class="alert-title">Extracting</div><div class="alert-desc">Attempt ${ver.attempt} of 3, started ${ver.started}. Values appear when the attempt commits.</div></div></div>`;
+  if (ver.status === "failed") return `<div class="alert" data-tone="danger">${icon("alert")}<div class="grow"><div class="alert-title">Extraction failed</div><div class="alert-desc">${esc(ver.reason)}</div><div style="margin-top:8px"><button class="btn" data-variant="outline" data-size="sm" onclick="retry(docById('${doc.id}'))">${icon("retry")}Retry</button></div></div></div>`;
+  if (ver.status === "superseded") return `<div class="alert" data-tone="pending">${icon("layers")}<div><div class="alert-title">Superseded by v${ver.supersededBy}</div><div class="alert-desc">${esc(ver.note)} v${ver.n} has no values.</div></div></div>`;
+  return "";
+}
+function versionTabs(doc, ver) {
+  if (doc.versions.length < 2) return `<span class="badge" data-variant="outline">v${ver.n}</span>`;
+  return `<div class="tabs versions" role="tablist" aria-label="Version">${doc.versions.map((x) => `<button class="tab" role="tab" aria-selected="${x.n === ver.n}" onclick="S.view=${x.n};S.ui={};render()">v${x.n}${x.n === doc.current ? ' <span class="count">current</span>' : ""}</button>`).join("")}</div>`;
+}
+function readOnlyNotice(doc, ver) {
+  return `<div class="alert" data-tone="info">${icon("lock")}<div class="grow"><div class="alert-title">Viewing v${ver.n}, read-only</div><div class="alert-desc">v${doc.current} is the current version. Evidence below is located in v${ver.n}'s own text. <button class="btn" data-variant="link" onclick="S.view=null;S.ui={};render()">Go to v${doc.current}</button></div></div></div>`;
+}
+/* Correct form, shared shape: new value + optional note; the extracted value stays. */
+function correctForm(v, onsave, oncancel) {
+  return `<form class="col" style="gap:10px" onsubmit="event.preventDefault();${onsave}">
+    <div class="field"><label class="field-label" for="cv-${v.id}">Corrected value</label><input id="cv-${v.id}" name="value" class="input mono" required value="${esc(v.review && v.review.kind === "corrected" ? v.review.value : v.value || "")}" placeholder="${v.ftype}" autofocus></div>
+    <div class="field"><label class="field-label" for="cn-${v.id}">Note <span class="faint">optional</span></label><textarea id="cn-${v.id}" name="note" class="textarea" rows="2"></textarea><div class="field-desc">${v.value === null ? "This field is a gap; the correction records the value the document should have." : `The extracted value <span class="mono">${esc(v.value)}</span> is kept beside the correction.`}</div></div>
+    <div class="row"><button class="btn" data-variant="default" data-size="sm">Save correction</button><button type="button" class="btn" data-variant="ghost" data-size="sm" onclick="${oncancel}">Cancel</button></div></form>`;
+}
+function findValue(id) { for (const d of S.docs) for (const ver of d.versions) for (const v of ver.values || []) if (v.id === id) return v; }
+function doApprove(id) { approve(findValue(id)); render(); }
+function doCorrect(id, form) { correct(findValue(id), form.value.value, form.note.value); S.ui.editing = null; render(); }
+function afterRender() { const f = document.querySelector("#app [autofocus]"); if (f) { f.focus(); if (f.select) f.select(); } }
+
+const VARIANT_NAME = "A · Split view: text and highlight";
+
+/* ---------- Shared bits for this variant ---------- */
+function attentionLine(doc, ver) {
+  const c = counts(ver);
+  if (!c) return "";
+  const pend = ver.values.filter((v) => !v.review);
+  if (!pend.length) return `<div class="alert" data-tone="success">${icon("check")}<div><div class="alert-title">Nothing needs review in v${ver.n}</div><div class="alert-desc">${progressText(c)}</div></div></div>`;
+  const changed = pend.filter((v) => v.changed), gaps = pend.filter((v) => v.value === null), plain = pend.filter((v) => !v.changed && v.value !== null);
+  const bits = [];
+  if (changed.length) bits.push(`${changed.length} changed since v${changed[0].previous.version}: ${changed.map((v) => `<span class="mono">${v.field}</span>`).join(", ")}`);
+  if (gaps.length) bits.push(`${gaps.length} gap${gaps.length > 1 ? "s" : ""}: ${gaps.map((v) => `<span class="mono">${v.field}</span>`).join(", ")}`);
+  if (plain.length) bits.push(`${plain.length} new value${plain.length > 1 ? "s" : ""} to check`);
+  return `<div class="alert" data-tone="warning">${icon("warn")}<div><div class="alert-title">${pend.length} of ${c.total} values need your review</div><div class="alert-desc">${bits.join(" · ")}${c.carried ? ` · ${c.carried} carried over from v${ver.values.find((v) => v.review && v.review.carried).review.from}` : ""}</div></div></div>`;
+}
+
+/* ---------- List ---------- */
+function listRow(d) {
+  const ver = cur(d), c = counts(ver);
+  let meta = `${TYPE_LABEL[d.type]} <span class="sep">·</span> v${ver.n} <span class="sep">·</span> uploaded ${ver.uploaded}`;
+  let trailing = "";
+  if (ver.status === "extracted") trailing = `<span class="ui muted num">${progressText(c)}</span>`;
+  else if (ver.status === "failed") trailing = `<span class="ui" style="color:var(--status-danger);max-width:340px" title="${esc(ver.reason)}"><span class="trunc" style="display:block">${esc(ver.reason)}</span></span>`;
+  else if (ver.status === "extracting") trailing = `<span class="ui muted">Attempt ${ver.attempt} of 3, started ${ver.started}</span>`;
+  else trailing = `<span class="ui muted">Waiting for a worker</span>`;
+  const action = ver.status === "failed"
+    ? `<button class="btn" data-variant="outline" data-size="xs" onclick="event.stopPropagation();retry(docById('${d.id}'))">${icon("retry")}Retry</button>`
+    : `<button class="btn" data-variant="ghost" data-size="xs" onclick="event.stopPropagation();versionDialog('${d.id}')">${icon("upload")}New version</button>`;
+  return `<div class="item" data-hover role="link" tabindex="0" style="cursor:pointer" onclick="openDoc('${d.id}')" onkeydown="if(event.key==='Enter')openDoc('${d.id}')">
+    <span class="muted">${icon("doc")}</span>
+    <div class="grow col" style="gap:2px"><div class="sm medium trunc">${esc(d.title)}</div><div class="ui muted trunc">${meta}</div></div>
+    ${trailing}<span style="width:104px;display:flex;justify-content:flex-end">${versionStatusBadge(ver)}</span>${action}</div>`;
+}
+function listView() {
+  const header = `<div class="page-header"><div class="grow col" style="gap:4px"><h1 class="page-title">Documents</h1><div class="ui muted">Each extracted value is checked against its quote in the document text.</div></div>
+    <button class="btn" data-variant="default" onclick="uploadDialog()">${icon("upload")}Upload document</button></div>`;
+  if (!S.docs.length) return header + `<div class="card" style="display:flex;min-height:360px"><div class="empty"><div class="empty-media">${icon("doc")}</div><div class="empty-title">No documents yet</div><div class="empty-desc">Upload a PDF and choose its type. Values appear here once extraction finishes.</div><button class="btn" data-variant="default" onclick="uploadDialog()">${icon("upload")}Upload document</button></div></div>`;
+  const pending = S.docs.reduce((n, d) => n + ((counts(cur(d)) || {}).pending || 0), 0);
+  const failed = S.docs.filter((d) => cur(d).status === "failed").length;
+  const running = S.docs.filter((d) => ["queued", "extracting"].includes(cur(d).status)).length;
+  return header + `<div class="row ui muted" style="gap:16px"><span><span class="medium" style="color:var(--foreground)">${pending}</span> values pending review</span><span>${failed ? `<span style="color:var(--status-danger)" class="medium">${failed} failed</span>` : "0 failed"}</span><span>${running} queued or extracting</span><span class="grow"></span><span>${S.docs.length} documents</span></div>
+    <div class="group">${S.docs.map(listRow).join("")}</div>`;
+}
+
+/* ---------- Detail ---------- */
+function fieldRow(doc, ver, v) {
+  const ro = isReadOnly(doc, ver), sel = S.ui.sel === v.field, editing = S.ui.editing === v.id;
+  const valueHtml = v.value === null
+    ? `<div class="sm" style="color:var(--status-warning)">No value</div><div class="ui muted">${esc(v.reason)}</div>${v.rejectedQuote ? `<div class="xs muted" style="margin-top:2px">Model quoted <span class="mono">"${esc(v.rejectedQuote)}"</span>, which is not in v${ver.n}'s text</div>` : ""}`
+    : `<div class="sm mono medium" style="word-break:break-word">${esc(v.value)}</div>`;
+  const corrected = v.review && v.review.kind === "corrected"
+    ? `<div class="col" style="gap:2px;padding:8px 10px;border-radius:var(--radius-md);background:color-mix(in oklab,var(--status-ready) 8%,transparent)"><div class="xs muted">Corrected value${v.review.carried ? ` (from v${v.review.from})` : ""}</div><div class="sm mono medium">${esc(v.review.value)}</div>${v.review.note ? `<div class="xs muted">Note: ${esc(v.review.note)}</div>` : ""}</div>` : "";
+  const quote = v.quote ? `<div class="xs muted" style="display:flex;gap:6px"><span class="faint">Quote</span><span class="mono" style="color:var(--foreground)">"${esc(norm(v.quote))}"</span></div>` : "";
+  const prev = v.previous ? `<div class="col" style="gap:2px;padding:8px 10px;border-radius:var(--radius-md);background:var(--surface-sunken)"><div class="xs muted">v${v.previous.version}: ${prevReviewText(v.previous)}</div><div class="ui mono">${v.previous.value === null ? `<span class="muted">No value (${esc(v.previous.reason)})</span>` : esc(v.previous.value)}</div>${v.previous.quote ? `<div class="xs muted mono">"${esc(norm(v.previous.quote))}"</div><div class="xs faint">This quote is not in v${ver.n}'s text${v.previous.review ? ", so its review did not carry over" : ""}.</div>` : ""}</div>` : "";
+  const carriedNote = v.review && v.review.carried ? `<div class="xs muted">${icon("carry")} v${v.review.from} quote found unchanged in v${ver.n}; ${v.review.kind} on ${v.review.at}.</div>` : "";
+  const actions = ro ? "" : editing ? correctForm(v, `doCorrect('${v.id}',this)`, `S.ui.editing=null;render()`)
+    : `<div class="row">${v.review && v.review.kind === "approved" ? "" : `<button class="btn" data-variant="outline" data-size="xs" onclick="event.stopPropagation();doApprove('${v.id}')">${icon("check")}Approve</button>`}<button class="btn" data-variant="ghost" data-size="xs" onclick="event.stopPropagation();S.ui.sel='${v.field}';S.ui.editing='${v.id}';render()">${icon("edit")}Correct</button></div>`;
+  return `<div class="item" style="flex-direction:column;align-items:stretch;gap:8px;cursor:pointer" data-hover data-selected="${sel}" onclick="if(event.target.closest('form'))return;S.ui.sel='${v.field}';render();focusMark()">
+    <div class="row"><span class="xs mono muted grow">${v.field}</span>${reviewBadge(v)}</div>
+    ${valueHtml}${corrected}${quote}${prev}${carriedNote}${actions}</div>`;
+}
+function focusMark() { const m = document.querySelector(`mark.q[data-on="true"]`); if (m) m.scrollIntoView({ block: "center", behavior: "smooth" }); }
+
+function detailView() {
+  const doc = docById(S.docId), ver = viewedVersion(doc), ro = isReadOnly(doc, ver), c = counts(ver);
+  const head = `<div class="row ui"><button class="crumb" onclick="backToList()">${icon("back")}Documents</button></div>
+    <div class="page-header"><div class="grow col" style="gap:6px"><h1 class="page-title">${esc(doc.title)}</h1>
+      <div class="row ui muted" style="flex-wrap:wrap;gap:8px"><span>${TYPE_LABEL[doc.type]}</span><span class="sep">·</span><span class="mono">${ver.file}</span><span class="sep">·</span>${versionStatusBadge(ver)}${c ? `<span class="sep">·</span><span class="num">${progressText(c)}</span>` : ""}</div></div>
+      ${versionTabs(doc, ver)}<button class="btn" data-variant="outline" data-size="sm" onclick="versionDialog('${doc.id}')">${icon("upload")}Upload new version</button></div>`;
+  const notices = [ro ? readOnlyNotice(doc, ver) : "", doc.versions.filter((x) => x.status === "superseded" && x.n < ver.n).map((x) => `<div class="alert" data-tone="pending">${icon("layers")}<div><div class="alert-title">v${x.n} was superseded</div><div class="alert-desc">${esc(x.note)}</div></div></div>`).join("")].join("");
+  if (ver.status !== "extracted") {
+    const fields = FIELDS[doc.type];
+    return head + notices + `<div class="card"><div class="card-content col" style="gap:16px">${notReadyBlock(doc, ver)}
+      <div class="col" style="gap:6px"><div class="xs muted">${fields.length} fields will be extracted for ${TYPE_LABEL[doc.type].toLowerCase()} documents</div><div class="row" style="flex-wrap:wrap;gap:6px">${fields.map(([f]) => `<span class="badge" data-variant="outline"><span class="mono">${f}</span></span>`).join("")}</div></div></div></div>`;
+  }
+  const values = withStatus(ver.values);
+  if (!S.ui.sel) { const first = values.find((v) => !v.review) || values[0]; S.ui.sel = first.field; }
+  const sel = values.find((v) => v.field === S.ui.sel);
+  const need = values.filter((v) => !v.review), done = values.filter((v) => v.review);
+  const text = TEXTS[ver.key];
+  const selNote = sel && !sel.quote ? `<div class="alert" data-tone="warning" style="padding:10px 14px 0">${icon("gap")}<div><div class="alert-title"><span class="mono">${sel.field}</span> has no passage in this text</div><div class="alert-desc">${esc(sel.reason)}</div></div></div>` : "";
+  return head + notices + attentionLine(doc, ver) + `
+  <div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,1fr);gap:16px;align-items:start">
+    <div class="card" style="position:sticky;top:56px">
+      <div class="row" style="padding:12px 14px"><span class="muted">${icon("text")}</span><span class="sm medium grow">Parsed text, v${ver.n}</span><span class="row xs muted" style="gap:10px"><span class="row" style="gap:4px"><mark class="q" style="width:12px;height:12px;display:inline-block"></mark>pending</span><span class="row" style="gap:4px"><mark class="q" data-tone="success" style="width:12px;height:12px;display:inline-block"></mark>reviewed</span><span class="row" style="gap:4px"><mark class="q" data-on="true" style="width:12px;height:12px;display:inline-block"></mark>selected</span></span></div>
+      ${selNote}
+      <div style="padding:10px 14px 14px"><div class="textwell" style="max-height:calc(100vh - 220px)" onclick="const m=event.target.closest('mark.q');if(m&&m.dataset.field){S.ui.sel=m.dataset.field;render();document.querySelector('[data-selected=true]')?.scrollIntoView({block:'nearest'})}">${markedText(text, values, S.ui.sel)}</div></div>
+    </div>
+    <div class="col" style="gap:16px">
+      <div class="col" style="gap:8px"><div class="row"><span class="sm medium">Needs review</span><span class="xs faint num">${need.length}</span></div>
+        ${need.length ? `<div class="group">${need.map((v) => fieldRow(doc, ver, v)).join("")}</div>` : `<div class="group"><div class="empty" style="padding:20px"><div class="empty-title">All ${values.length} values reviewed</div><div class="empty-desc">${progressText(c)}</div></div></div>`}</div>
+      ${done.length ? `<div class="col" style="gap:8px"><div class="row"><span class="sm medium">Reviewed</span><span class="xs faint num">${done.length}</span></div><div class="group">${done.map((v) => fieldRow(doc, ver, v)).join("")}</div></div>` : ""}
+    </div>
+  </div>`;
+}
+
+function render() {
+  document.getElementById("app").innerHTML = mockbar() + `<main class="page">${S.screen === "list" ? listView() : detailView()}</main>`;
+  afterRender();
+}
+loadScenario(location.hash.slice(1) || "list-seeded");
+
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doc review mocks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap">
+<style>
+:root { color-scheme: light; --background: oklch(0.96 0.003 270); --foreground: oklch(0.2 0.006 270); --panel: oklch(1 0.0015 270); --border: oklch(0.915 0.0039 270); --muted-foreground: oklch(0.5 0.0075 270); --faint-foreground: oklch(0.66 0.006 270); --brand: oklch(0.53 0.21 268); --panel-shadow: 0 0 0 0.5px rgb(0 0 0 / 9%), 0 1px 2px rgb(0 0 0 / 4%); --edge-shadow: inset 0 0.5px 0 0 rgb(255 255 255 / 85%), 0 0 0 0.5px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 6%); }
+.dark { color-scheme: dark; --background: oklch(0.14 0.003 270); --foreground: oklch(0.96 0.0018 270); --panel: oklch(0.18 0.003 270); --border: rgb(255 255 255 / 8%); --muted-foreground: oklch(0.72 0.0048 270); --faint-foreground: oklch(0.56 0.0042 270); --brand: oklch(0.57 0.2 268); --panel-shadow: 0 0 0 0.5px rgb(255 255 255 / 8%); --edge-shadow: 0 0 0 0.5px rgb(255 255 255 / 10%), 0 -0.5px 0 0 rgb(255 255 255 / 10%); }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Geist", system-ui, -apple-system, sans-serif; font-weight: 450; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; background: var(--background); color: var(--foreground); -webkit-font-smoothing: antialiased; }
+main { max-width: 760px; margin: 0 auto; padding: 48px 24px; display: flex; flex-direction: column; gap: 20px; }
+h1 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 0; }
+.muted { color: var(--muted-foreground); font-size: 13px; }
+.group { background: var(--panel); border-radius: 14px; box-shadow: var(--panel-shadow); overflow: hidden; }
+.group > a + a { border-top: 1px solid var(--border); }
+a.item { display: flex; gap: 14px; padding: 14px 16px; color: inherit; text-decoration: none; align-items: baseline; }
+a.item:hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); }
+.k { font-family: "Geist Mono", ui-monospace, monospace; color: var(--faint-foreground); font-size: 12px; width: 16px; }
+.t { font-weight: 550; }
+.row { display: flex; align-items: center; gap: 8px; }
+button { font: inherit; font-size: 12px; height: 24px; padding: 0 8px; border: 0; border-radius: 8px; color: inherit; background: color-mix(in oklab, var(--foreground) 6%, var(--panel)); box-shadow: var(--edge-shadow); cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <div class="row"><h1 style="flex:1">Doc review: first UI mocks</h1><button onclick="document.documentElement.classList.toggle('dark');localStorage.setItem('mock-theme',document.documentElement.classList.contains('dark')?'dark':'light')">Toggle theme</button></div>
+  <div class="muted">Three answers to "what needs my attention within five seconds". Each file covers the document list and the document detail, with a dark/light toggle and a state switcher in the dashed Mock bar. Approve, Correct, Retry and both uploads work in the page (extraction is simulated in about 4 s; uploading a new version of the invoice produces the real v2).</div>
+  <div class="group">
+    <a class="item" href="workspace.html"><span class="k">A2</span><div><div class="t">Reviewer workspace (revision of A)</div><div class="muted">One frame split into two equal panes: parsed text on the left, a uniform field list and the selected value on the right, with every decision made in one fixed action bar.</div></div></a>
+    <a class="item" href="variant-a.html"><span class="k">A</span><div><div class="t">Split view: text and highlight</div><div class="muted">Bets on the evidence: the parsed text sits beside the field list, every quote is highlighted in place, and the fields needing review are listed first.</div></div></a>
+    <a class="item" href="variant-b.html"><span class="k">B</span><div><div class="t">Dense review table</div><div class="muted">Bets on scanning: a "Needs attention" table opens first, with the quote, previous version and review inline on each row. The full text is a sheet you open when you need it.</div></div></a>
+    <a class="item" href="variant-c.html"><span class="k">C</span><div><div class="t">One value at a time</div><div class="muted">Bets on focus: a queue that shows one value with its surrounding lines and a v1/v2 comparison. A approves, C corrects, J and K move.</div></div></a>
+  </div>
+  <div class="muted">Fixture facts used throughout: invoice v1 to v2 changes <code>due_date</code> (2025-10-14 to 2025-11-13) and <code>total_amount</code> ($5,230.29 to $6,126.45). The other three fields carry over. The market report has a real gap (<code>median_household_income</code> is not in the document) and one simulated "quote not found verbatim" gap on <code>year_over_year_rent_growth</code>, to show the hallucination defense. The many-items list reuses the fixture file names as titles of extra uploads.</div>
+</main>
+<script>if (localStorage.getItem('mock-theme') === 'dark' || (!localStorage.getItem('mock-theme') && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');</script>
+</body>
+</html>

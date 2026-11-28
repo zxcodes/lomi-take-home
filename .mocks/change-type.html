@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doc review mock · Change type</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap">
+<style>
+/* Tokens copied from statefold apps/platform/app/styles.css (Graphite light :root, Graphite .dark).
+   Class names below mirror the shadcn primitive each one stands for (data-slot names), so the
+   picked variant maps straight onto Card, Table, Badge, Button, Empty, Alert, Field, Tabs, Sheet,
+   Dialog, Kbd, Item. */
+:root {
+  color-scheme: light;
+  --font-sans: "Geist", "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --background: oklch(0.96 0.003 270);
+  --foreground: oklch(0.2 0.006 270);
+  --panel: oklch(1 0.0015 270);
+  --popover: oklch(1 0.0015 270);
+  --surface-sunken: oklch(0.955 0.003 270);
+  --surface-raised: oklch(0.945 0.003 270);
+  --accent: oklch(0.94 0.0036 270);
+  --border: oklch(0.915 0.0039 270);
+  --input: oklch(0.88 0.0045 270);
+  --muted-foreground: oklch(0.5 0.0075 270);
+  --faint-foreground: oklch(0.66 0.006 270);
+  --primary-foreground: oklch(1 0.0015 270);
+  --brand: oklch(0.53 0.21 268);
+  --brand-foreground: oklch(0.99 0 0);
+  --ring: color-mix(in oklab, var(--brand) 60%, transparent);
+  --destructive: oklch(0.55 0.19 27);
+  --success: oklch(0.53 0.12 160);
+  --status-warning: oklch(0.555 0.13 65);
+  --status-info: oklch(0.5 0.1 240);
+  --status-pending: oklch(0.5 0.012 260);
+  --status-progress: oklch(0.52 0.08 195);
+  --status-working: oklch(0.53 0.1 220);
+  --status-ready: oklch(0.52 0.17 285);
+  --status-success: var(--success);
+  --status-danger: var(--destructive);
+  --card: var(--panel);
+  --primary: var(--foreground);
+  --highlight-top: rgb(255 255 255 / 85%);
+  --edge-shadow: inset 0 0.5px 0 0 var(--highlight-top), 0 0 0 0.5px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 6%);
+  --panel-shadow: 0 0 0 0.5px rgb(0 0 0 / 9%), 0 1px 2px rgb(0 0 0 / 4%);
+  --plate-shadow: inset 0 0 0 1px rgb(0 0 0 / 9%), 0 1px 1px rgb(0 0 0 / 4%);
+  --raised-shadow: inset 0 0.5px 0 0 var(--highlight-top), 0 0 0 0.5px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 6%), 0 8px 24px -8px rgb(0 0 0 / 12%);
+  --overlay-shadow: inset 0 0.5px 0 0 var(--highlight-top), 0 0 0 0.5px rgb(0 0 0 / 14%), 0 2px 4px rgb(0 0 0 / 6%), 0 16px 40px -12px rgb(0 0 0 / 22%);
+  --control-highlight: inset 0 0 0 0.5px rgb(255 255 255 / 22%), 0 0 0 0.5px rgb(0 0 0 / 18%), 0 1px 2px rgb(0 0 0 / 14%);
+  --control-sheen: linear-gradient(rgb(255 255 255 / 14%), rgb(255 255 255 / 0%));
+  --inset-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 11%), inset 0 1px 2px rgb(0 0 0 / 5%);
+  --inset-hover-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 20%), inset 0 1px 2px rgb(0 0 0 / 6%);
+  --plate: var(--panel);
+  --track: rgb(0 0 0 / 5%);
+  --track-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 6%);
+  --thumb: var(--panel);
+  --thumb-shadow: 0 0 0 0.5px rgb(0 0 0 / 10%), 0 1px 2px rgb(0 0 0 / 8%), 0 6px 14px -8px rgb(0 0 0 / 22%);
+  --overlay-backdrop: rgb(15 15 20 / 32%);
+  --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px; --radius-xl: 14px; --radius-2xl: 16px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Quote highlight: brand-tinted mark; the focused quote is stronger. Lives in the primitive. */
+  --mark: color-mix(in oklab, var(--status-warning) 18%, transparent);
+  --mark-strong: color-mix(in oklab, var(--brand) 22%, transparent);
+  --mark-ring: color-mix(in oklab, var(--brand) 55%, transparent);
+}
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.14 0.003 270);
+  --foreground: oklch(0.96 0.0018 270);
+  --panel: oklch(0.18 0.003 270);
+  --popover: oklch(0.25 0.003 270);
+  --surface-sunken: oklch(0.215 0.003 270);
+  --surface-raised: oklch(0.24 0.003 270);
+  --accent: oklch(0.24 0.003 270);
+  --border: rgb(255 255 255 / 8%);
+  --input: rgb(255 255 255 / 12%);
+  --muted-foreground: oklch(0.72 0.0048 270);
+  --faint-foreground: oklch(0.56 0.0042 270);
+  --primary-foreground: oklch(0.14 0.003 270);
+  --brand: oklch(0.57 0.2 268);
+  --ring: color-mix(in oklab, var(--brand) 70%, transparent);
+  --destructive: oklch(0.7 0.17 25);
+  --success: oklch(0.75 0.14 160);
+  --status-warning: oklch(0.8 0.13 78);
+  --status-info: oklch(0.75 0.1 240);
+  --status-pending: oklch(0.72 0.01 260);
+  --status-progress: oklch(0.78 0.09 195);
+  --status-working: oklch(0.8 0.11 210);
+  --status-ready: oklch(0.74 0.13 290);
+  --highlight-top: rgb(255 255 255 / 10%);
+  --edge-shadow: 0 0 0 0.5px rgb(255 255 255 / 10%), 0 -0.5px 0 0 rgb(255 255 255 / 10%);
+  --panel-shadow: 0 0 0 0.5px rgb(255 255 255 / 8%);
+  --plate-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
+  --raised-shadow: 0 0 0 0.5px rgb(255 255 255 / 16%), 0 -0.5px 0 0 var(--highlight-top), 0 1px 2px rgb(0 0 0 / 40%), 0 10px 28px -10px rgb(0 0 0 / 55%);
+  --overlay-shadow: 0 0 0 0.5px rgb(255 255 255 / 18%), 0 -0.5px 0 0 var(--highlight-top), 0 2px 4px rgb(0 0 0 / 35%), 0 20px 48px -12px rgb(0 0 0 / 65%);
+  --control-highlight: inset 0 0 0 0.5px rgb(255 255 255 / 22%), 0 0 0 0.5px rgb(0 0 0 / 20%), 0 1px 2px rgb(0 0 0 / 30%);
+  --control-sheen: linear-gradient(rgb(255 255 255 / 16%), rgb(255 255 255 / 0%));
+  --inset-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 8%), inset 0 1px 2px rgb(0 0 0 / 30%);
+  --inset-hover-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 15%), inset 0 1px 2px rgb(0 0 0 / 30%);
+  --plate: rgb(255 255 255 / 8%);
+  --track: rgb(0 0 0 / 36%);
+  --track-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 8%), inset 0 1px 2px rgb(0 0 0 / 30%);
+  --thumb: rgb(255 255 255 / 7.5%);
+  --thumb-shadow: 0 0 0 0.5px rgb(255 255 255 / 14%), 0 -0.5px 0 0 rgb(255 255 255 / 13%), 0 8px 20px -8px rgb(0 0 0 / 70%);
+  --overlay-backdrop: rgb(0 0 0 / 55%);
+  --mark: color-mix(in oklab, var(--status-warning) 20%, transparent);
+  --mark-strong: color-mix(in oklab, var(--brand) 38%, transparent);
+  --mark-ring: color-mix(in oklab, var(--brand) 75%, transparent);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font-sans); font-weight: 450; font-size: 14px; line-height: 20px;
+  letter-spacing: -0.01em; background: var(--background); color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: color-mix(in oklab, var(--brand) 32%, transparent); }
+button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+.mono { font-family: var(--font-mono); letter-spacing: 0; }
+.num { font-variant-numeric: tabular-nums; }
+.xs { font-size: 12px; line-height: 16px; }
+.ui { font-size: 13px; line-height: 18px; }
+.sm { font-size: 14px; line-height: 20px; }
+.muted { color: var(--muted-foreground); }
+.faint { color: var(--faint-foreground); }
+.medium { font-weight: 550; }
+.row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.grow { flex: 1; min-width: 0; }
+.trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hidden { display: none !important; }
+svg.i { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; align-items: center; padding: 10px 16px; background: var(--background); border-bottom: 1px solid var(--border); }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-md); background: var(--panel); box-shadow: var(--edge-shadow); cursor: pointer; font-size: 13px; font-weight: 500; }
+.btn[data-size="sm"] { height: 28px; padding: 0 10px; }
+.btn[data-variant="ghost"] { background: transparent; box-shadow: none; }
+.btn[data-variant="ghost"]:hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); }
+.btn[data-variant="primary"] { background: var(--brand); color: var(--brand-foreground); box-shadow: var(--control-highlight); background-image: var(--control-sheen); }
+.btn[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+.badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 500; color: var(--muted-foreground); white-space: nowrap; }
+.badge.outline { box-shadow: inset 0 0 0 1px var(--border); }
+.badge.ok { color: var(--status-success); } .badge.warn { color: var(--status-warning); background: color-mix(in oklab, currentColor 12%, transparent); }
+.badge.pend { color: var(--status-pending); } .badge.work { color: var(--status-working); }
+button.badge { border: 0; background: transparent; cursor: pointer; }
+button.badge.outline:hover { color: var(--foreground); background: color-mix(in oklab, var(--foreground) 5%, transparent); }
+.kbd { font-family: var(--font-mono); font-size: 11px; padding: 0 4px; height: 18px; display: inline-flex; align-items: center; border-radius: 4px; background: color-mix(in oklab, currentColor 10%, transparent); }
+section { padding: 20px 16px 8px; } section > h2 { margin: 0 0 4px; font-size: 14px; } section > p { margin: 0 0 12px; max-width: 760px; }
+.frame { border-radius: var(--radius-xl); background: var(--background); box-shadow: 0 0 0 1px var(--border); padding: 12px 16px 16px; margin-bottom: 16px; position: relative; }
+.label { font-size: 12px; color: var(--faint-foreground); margin: 14px 0 6px; }
+.head { display: flex; align-items: center; gap: 12px; min-height: 32px; }
+.head h1 { margin: 0; font-size: 16px; font-weight: 600; }
+.card { margin-top: 12px; border-radius: var(--radius-xl); background: var(--panel); box-shadow: var(--panel-shadow); display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+.pane { min-height: 190px; } .pane + .pane { border-left: 1px solid var(--border); } .pane.sunk { background: var(--surface-sunken); }
+.phead { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid var(--border); font-weight: 550; }
+.strip { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted-foreground); }
+.strip.warn svg { color: var(--status-warning); }
+pre { margin: 0; padding: 14px 18px; font-family: var(--font-mono); font-size: 12.5px; line-height: 22px; white-space: pre-wrap; }
+.frow { display: grid; grid-template-columns: 16px 1fr auto; gap: 10px; align-items: center; height: 48px; padding: 0 8px; margin: 0 8px 2px; border-radius: var(--radius-lg); }
+.frow.sel { background: var(--plate); box-shadow: var(--plate-shadow); }
+.frow .n { font-family: var(--font-mono); font-size: 12px; color: var(--muted-foreground); } .frow .v { font-family: var(--font-mono); font-size: 13px; font-weight: 550; }
+.gapv { color: var(--status-warning); }
+.ring { width: 14px; height: 14px; border-radius: 50%; border: 1.5px dashed var(--status-warning); }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.dialog { width: 420px; border-radius: var(--radius-2xl); background: var(--popover); box-shadow: var(--overlay-shadow); padding: 20px; }
+.dialog h3 { margin: 0 0 4px; font-size: 15px; } .dialog p { margin: 0 0 14px; font-size: 13px; color: var(--muted-foreground); }
+.opts { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.opt { display: grid; grid-template-columns: 16px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: var(--radius-lg); box-shadow: var(--inset-shadow); background: var(--surface-sunken); cursor: pointer; }
+.opt.on { box-shadow: inset 0 0 0 1.5px var(--brand); } .opt.cur { opacity: .55; cursor: default; }
+.radio { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--input); } .opt.on .radio { box-shadow: inset 0 0 0 4.5px var(--brand); }
+.opt small { display: block; font-family: var(--font-mono); font-size: 11.5px; color: var(--muted-foreground); margin-top: 2px; }
+.foot { display: flex; justify-content: flex-end; gap: 8px; }
+.menu { width: 232px; border-radius: var(--radius-lg); background: var(--popover); box-shadow: var(--overlay-shadow); padding: 4px; }
+.mi { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: var(--radius-sm); font-size: 13px; } .mi:hover, .mi.hot { background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+.mi .chk { width: 16px; color: var(--brand); } .mlabel { padding: 6px 8px 4px; font-size: 12px; color: var(--faint-foreground); } .msep { height: 1px; background: var(--border); margin: 4px 0; }
+.pair { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.variant { display: none; } body[data-v="a"] .variant.a, body[data-v="b"] .variant.b, body[data-v="c"] .variant.c { display: block; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; } td { height: 56px; padding: 0 12px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body data-v="a">
+<div class="bar">
+  <strong>Change type</strong>
+  <button class="btn" data-size="sm" id="va" onclick="pick('a')">A · Type badge opens a dialog</button>
+  <button class="btn" data-size="sm" id="vb" onclick="pick('b')">B · Type badge opens a menu</button>
+  <button class="btn" data-size="sm" id="vc" onclick="pick('c')">C · More menu, then dialog</button>
+  <span class="grow"></span>
+  <button class="btn" data-size="sm" onclick="toggleTheme()">Toggle theme</button>
+</div>
+
+<!-- shared building blocks, written once as templates -->
+<template id="t-text"><pre>Hello, Farmaan here!
+A bit about my background: I've spent the last 4 years at startups building
+frontend-heavy products, realtime systems, mobile apps and backend infrastructure.</pre></template>
+
+<section>
+  <h2>1 · Every field came back as a gap (the wrong-type case)</h2>
+  <p class="ui muted">A strip in the review pane says so and offers the action. It shows only when an extracted current version has no values at all. All three variants share this strip; they differ in the header.</p>
+  <div class="frame">
+    <div class="head">
+      <span class="ui muted">‹ Documents</span><span class="faint">/</span><h1>cover.pdf</h1>
+      <span class="variant a"><button class="badge outline" title="Change type">Market report <svg class="i" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></span>
+      <span class="variant b"><button class="badge outline" title="Change type">Market report <svg class="i" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></span>
+      <span class="variant c"><span class="badge outline">Market report</span></span>
+      <span class="badge ok">✓ Extracted</span>
+      <span class="grow"></span>
+      <span class="badge outline">v1</span>
+      <span class="variant c"><button class="btn" data-variant="ghost" data-size="sm" title="More">⋯</button></span>
+      <button class="btn" data-size="sm">Upload new version <span class="kbd">U</span></button>
+    </div>
+    <div class="card">
+      <div class="pane sunk"><div class="phead">Parsed text <span class="mono xs muted" style="font-weight:450">cover.pdf</span></div><div data-t="t-text"></div></div>
+      <div class="pane">
+        <div class="phead">6 of 6 to review</div>
+        <div class="strip warn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span class="grow">No field was found. Is this a market report?</span><button class="btn" data-size="sm">Change type</button></div>
+        <div class="label" style="margin-left:16px">To review <span class="faint">6</span></div>
+        <div class="frow sel"><span class="ring"></span><span><div class="n">report_quarter</div><div class="v gapv">No value</div></span><span class="badge warn">Gap</span></div>
+        <div class="frow"><span class="ring"></span><span><div class="n">market_area</div><div class="v gapv">No value</div></span><span class="badge warn">Gap</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>2 · Choosing the new type</h2>
+  <div class="variant a">
+    <p class="ui muted"><strong>A.</strong> The type badge is a button. It opens a dialog that lists the types with the fields each one extracts, and says what will happen. One explicit confirm, because it spends a model call and sends reviews back to pending.</p>
+    <div class="pair">
+      <div class="dialog">
+        <h3>Change type</h3>
+        <p>cover.pdf is extracted again as a new version, v2. v1 stays readable with its values and reviews.</p>
+        <div class="opts">
+          <div class="opt on"><span class="radio"></span><span>Invoice<small>invoice_number, issue_date, due_date, vendor_name, total_amount</small></span></div>
+          <div class="opt"><span class="radio"></span><span>Lease<small>tenant_name, monthly_rent, security_deposit, lease_start, term_months</small></span></div>
+          <div class="opt cur"><span class="radio"></span><span>Market report<small>report_quarter, market_area, vacancy_rate, average_rent_1br, year_over_year_rent_growth, median_household_income</small></span><span class="xs faint">Current</span></div>
+        </div>
+        <div class="foot"><button class="btn" data-variant="ghost">Cancel</button><button class="btn" data-variant="primary">Change and re-extract</button></div>
+      </div>
+      <div class="dialog">
+        <h3>Change type</h3>
+        <p>Failed write: the dialog stays open with the reason.</p>
+        <div class="strip warn" style="border:0;padding:8px 0"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Could not change the type. Try again.</div>
+        <div class="foot"><button class="btn" data-variant="ghost">Cancel</button><button class="btn" data-variant="primary">Change and re-extract</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="variant b">
+    <p class="ui muted"><strong>B.</strong> The type badge opens a small menu; picking a type applies it at once, no confirm. Fastest, but one stray click spends a model call and resets reviews.</p>
+    <div class="menu"><div class="mlabel">Extract as</div>
+      <div class="mi hot"><span class="chk"></span>Invoice</div><div class="mi"><span class="chk"></span>Lease</div><div class="mi"><span class="chk">✓</span>Market report</div>
+      <div class="msep"></div><div class="mlabel">Changing re-extracts as a new version.</div></div>
+  </div>
+  <div class="variant c">
+    <p class="ui muted"><strong>C.</strong> The badge stays plain. A "more" menu in the header holds the action and opens the same dialog as A. Quieter header, one more click, and the action is harder to discover.</p>
+    <div class="pair"><div class="menu"><div class="mi hot">Change type</div><div class="mi">Upload new version <span class="grow"></span><span class="kbd">U</span></div></div>
+      <div class="dialog"><h3>Change type</h3><p>Same dialog as variant A.</p><div class="foot"><button class="btn" data-variant="ghost">Cancel</button><button class="btn" data-variant="primary">Change and re-extract</button></div></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>3 · After the change</h2>
+  <p class="ui muted">The document is v2, queued under the new type. The version switcher appears; v1 is read-only and still labelled with the type it was extracted as.</p>
+  <div class="frame">
+    <div class="label">Current version, re-extracting</div>
+    <div class="head"><span class="ui muted">‹ Documents</span><span class="faint">/</span><h1>cover.pdf</h1><span class="badge outline">Invoice</span><span class="badge work">◌ Extracting</span><span class="grow"></span><span class="badge outline">v1</span><span class="badge outline" style="color:var(--foreground)">v2 <span class="faint">current</span></span><button class="btn" data-size="sm">Upload new version <span class="kbd">U</span></button></div>
+    <div class="label">Viewing v1 (read-only): its own type, no change action</div>
+    <div class="head"><span class="ui muted">‹ Documents</span><span class="faint">/</span><h1>cover.pdf</h1><span class="badge outline">Market report</span><span class="badge ok">✓ Extracted</span><span class="grow"></span><span class="badge outline" style="color:var(--foreground)">v1</span><span class="badge outline">v2 <span class="faint">current</span></span></div>
+    <div class="label">The type can be changed again at any time, even while v2 is extracting: the unfinished version is superseded, as with a new upload</div>
+  </div>
+</section>
+
+<section>
+  <h2>4 · Documents list</h2>
+  <p class="ui muted">The row keeps one hover action today (New version). The type change is reached from the review screen only; a failed row still shows Retry. No change to the list.</p>
+  <div class="frame"><table>
+    <tr><td><strong>cover.pdf</strong><div class="xs muted mono">cover.pdf</div></td><td class="muted">Market report</td><td><span class="badge ok">✓ Extracted</span></td><td class="muted num">6 gaps · 6 pending</td><td class="muted">2 min ago</td></tr>
+    <tr><td><strong>Invoice — Meridian Office Supplies</strong><div class="xs muted mono">invoice-001.v2.pdf</div></td><td class="muted">Invoice</td><td><span class="badge ok">✓ Extracted</span></td><td class="muted num">2 pending</td><td class="muted">1 h ago</td></tr>
+  </table></div>
+</section>
+
+<script>
+function toggleTheme() { document.documentElement.classList.toggle("dark"); localStorage.setItem("mock-theme", document.documentElement.classList.contains("dark") ? "dark" : "light"); }
+if (localStorage.getItem("mock-theme") === "dark" || (!localStorage.getItem("mock-theme") && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+function pick(v) { document.body.dataset.v = v; for (const k of ["a","b","c"]) document.getElementById("v"+k).setAttribute("aria-pressed", k === v); }
+for (const el of document.querySelectorAll("[data-t]")) el.append(document.getElementById(el.dataset.t).content.cloneNode(true));
+pick("a");
+</script>
+</body>
+</html>

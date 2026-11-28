@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<title>Review layouts — mock</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap">
+<style>
+:root {
+  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --background: oklch(0.96 0.003 270); --foreground: oklch(0.2 0.006 270); --panel: oklch(1 0.0015 270);
+  --surface-sunken: oklch(0.955 0.003 270); --surface-raised: oklch(0.945 0.003 270);
+  --border: oklch(0.915 0.0039 270); --input: oklch(0.88 0.0045 270);
+  --muted-foreground: oklch(0.5 0.0075 270); --faint-foreground: oklch(0.66 0.006 270);
+  --brand: oklch(0.53 0.21 268); --brand-foreground: oklch(0.99 0 0);
+  --destructive: oklch(0.55 0.19 27); --success: oklch(0.53 0.12 160);
+  --status-warning: oklch(0.555 0.13 65); --status-info: oklch(0.5 0.1 240); --status-ready: oklch(0.52 0.17 285);
+  --panel-shadow: 0 0 0 0.5px rgb(0 0 0 / 9%), 0 1px 2px rgb(0 0 0 / 4%);
+  --edge-shadow: inset 0 0.5px 0 0 rgb(255 255 255 / 85%), 0 0 0 0.5px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 6%);
+  --inset-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 11%), inset 0 1px 2px rgb(0 0 0 / 5%);
+  --control-highlight: inset 0 0 0 0.5px rgb(255 255 255 / 22%), 0 0 0 0.5px rgb(0 0 0 / 18%), 0 1px 2px rgb(0 0 0 / 14%);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dark {
+  --background: oklch(0.14 0.003 270); --foreground: oklch(0.96 0.0018 270); --panel: oklch(0.18 0.003 270);
+  --surface-sunken: oklch(0.215 0.003 270); --surface-raised: oklch(0.24 0.003 270);
+  --border: rgb(255 255 255 / 8%); --input: rgb(255 255 255 / 12%);
+  --muted-foreground: oklch(0.72 0.0048 270); --faint-foreground: oklch(0.56 0.0042 270);
+  --brand: oklch(0.57 0.2 268);
+  --destructive: oklch(0.7 0.17 25); --success: oklch(0.75 0.14 160);
+  --status-warning: oklch(0.8 0.13 78); --status-info: oklch(0.75 0.1 240); --status-ready: oklch(0.74 0.13 290);
+  --panel-shadow: 0 0 0 0.5px rgb(255 255 255 / 8%);
+  --edge-shadow: 0 0 0 0.5px rgb(255 255 255 / 10%), 0 -0.5px 0 0 rgb(255 255 255 / 10%);
+  --inset-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 8%), inset 0 1px 2px rgb(0 0 0 / 30%);
+  --control-highlight: inset 0 0 0 0.5px rgb(255 255 255 / 22%), 0 0 0 0.5px rgb(0 0 0 / 20%), 0 1px 2px rgb(0 0 0 / 30%);
+}
+/* One colour per review state, used by every variant. */
+[data-state="pending"], [data-state="changed"] { --tone: var(--status-warning); }
+[data-state="approved"] { --tone: var(--success); }
+[data-state="corrected"] { --tone: var(--status-ready); }
+[data-state="carried"] { --tone: var(--status-info); }
+[data-state="gap"] { --tone: var(--destructive); }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-weight: 450; font-size: 14px; line-height: 20px; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+.mono { font-family: var(--font-mono); }
+.muted { color: var(--muted-foreground); } .faint { color: var(--faint-foreground); }
+
+.mockbar { display: flex; align-items: center; gap: 14px; padding: 8px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.mockbar .label { font-family: var(--font-mono); color: var(--status-ready); font-weight: 600; text-transform: uppercase; font-size: 11px; }
+.seg { display: inline-flex; background: var(--surface-sunken); box-shadow: var(--inset-shadow); border-radius: 8px; padding: 2px; }
+.seg button { padding: 4px 10px; border-radius: 6px; font-size: 13px; color: var(--muted-foreground); }
+.seg button[aria-pressed="true"] { background: var(--panel); color: var(--foreground); box-shadow: var(--edge-shadow); }
+.mockbar .why { color: var(--muted-foreground); font-size: 13px; flex: 1 1 320px; }
+
+.head { display: flex; align-items: center; gap: 10px; padding: 12px 20px; }
+.head h1 { font-size: 15px; font-weight: 600; margin: 0; }
+.badge { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; box-shadow: var(--edge-shadow); color: var(--muted-foreground); }
+.badge.ok { color: var(--success); }
+.spacer { flex: 1; }
+.kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px; font-size: 11px; font-family: var(--font-mono); color: var(--muted-foreground); background: color-mix(in oklab, var(--foreground) 8%, transparent); }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 9px; font-weight: 550; box-shadow: var(--edge-shadow); background: var(--surface-raised); }
+.btn.primary { background: var(--brand); color: var(--brand-foreground); box-shadow: var(--control-highlight); }
+.btn.primary .kbd { color: inherit; background: rgb(255 255 255 / 18%); }
+.btn.sm { height: 28px; padding: 0 9px; font-size: 13px; border-radius: 7px; }
+.btn.lg { height: 44px; padding: 0 18px; font-size: 15px; border-radius: 11px; }
+
+.stage { flex: 1; min-height: 0; margin: 0 16px 16px; background: var(--panel); box-shadow: var(--panel-shadow); border-radius: 14px; overflow: hidden; display: flex; }
+.pane { min-width: 0; min-height: 0; overflow: auto; }
+.pane + .pane { border-left: 1px solid var(--border); }
+.panehead { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--border); font-weight: 600; }
+.panehead .sub { font-weight: 450; color: var(--muted-foreground); font-size: 13px; }
+.bar { width: 90px; height: 5px; border-radius: 9px; background: var(--surface-raised); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--brand); }
+
+/* State chip: a dot and a word, same everywhere. */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 550; color: var(--tone); white-space: nowrap; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 9px; background: var(--tone); }
+[data-state="pending"] > .chip::before, [data-state="changed"] > .chip::before, [data-state="gap"] > .chip::before { background: none; box-shadow: inset 0 0 0 1.5px var(--tone); }
+.legend { display: flex; gap: 14px; font-size: 12px; }
+
+/* ---------- Document text and marks (shared) ---------- */
+.doc { font-family: var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.mark { border-radius: 4px; cursor: pointer; background: color-mix(in oklab, var(--tone) 20%, transparent); box-shadow: inset 0 -2px 0 var(--tone); padding: 2px 3px; margin: 0 -3px; }
+.mark[aria-current="true"] { background: color-mix(in oklab, var(--tone) 34%, transparent); box-shadow: 0 0 0 2px var(--tone); }
+.was { text-decoration: line-through; color: var(--faint-foreground); font-weight: 450; margin-right: 8px; }
+
+/* ---------- A: labelled marks + spotlight ---------- */
+.A .doc { font-size: 14.5px; line-height: 38px; padding: 18px 28px 40px; transition: color 160ms var(--ease-out); }
+.A .doc.spot { color: var(--faint-foreground); }
+.A .doc.spot .mark { color: var(--foreground); }
+.A .mark { position: relative; }
+.A .tag { font-family: var(--font-sans); font-size: 10.5px; font-weight: 650; line-height: 14px; letter-spacing: .02em; color: var(--background); background: var(--tone); border-radius: 4px 4px 4px 0; padding: 0 5px; position: absolute; left: 0; bottom: 100%; white-space: nowrap; pointer-events: none; }
+.A .mark:not([aria-current="true"]) .tag { background: color-mix(in oklab, var(--tone) 70%, var(--panel)); }
+.A .mark[aria-current="true"] { font-weight: 600; }
+.A .right { width: 44%; flex: none; display: flex; flex-direction: column; }
+.rows { padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.row { display: grid; grid-template-columns: 4px 1fr auto; gap: 12px; align-items: center; padding: 9px 12px 9px 0; border-radius: 9px; text-align: left; width: 100%; }
+.row::before { content: ""; align-self: stretch; border-radius: 4px; background: var(--tone); opacity: .9; }
+.row:hover { background: color-mix(in oklab, var(--foreground) 4%, transparent); }
+.row[aria-current="true"] { background: var(--surface-raised); box-shadow: var(--edge-shadow); }
+.row .f { font-family: var(--font-mono); font-size: 12px; color: var(--muted-foreground); }
+.row .v { font-family: var(--font-mono); font-size: 16px; font-weight: 600; line-height: 24px; }
+.row .v.none { color: var(--destructive); font-family: var(--font-sans); font-size: 14px; }
+.detail { border-top: 1px solid var(--border); padding: 16px 20px; display: grid; grid-template-columns: 84px 1fr; gap: 10px 12px; align-items: baseline; }
+.detail .big { font-family: var(--font-mono); font-size: 24px; font-weight: 600; line-height: 30px; }
+.quote { font-family: var(--font-mono); font-size: 13.5px; line-height: 22px; background: var(--surface-sunken); box-shadow: var(--inset-shadow); border-radius: 9px; padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted-foreground); }
+.quote b { font-weight: 600; color: var(--foreground); background: color-mix(in oklab, var(--tone) 26%, transparent); box-shadow: inset 0 -2px 0 var(--tone); border-radius: 3px; padding: 1px 2px; }
+.actions { margin-top: auto; border-top: 1px solid var(--border); padding: 12px 20px; display: flex; gap: 8px; align-items: center; position: sticky; bottom: 0; background: var(--panel); }
+
+/* ---------- B: margin annotations ---------- */
+.B .sheet { max-width: 1180px; margin: 0 auto; padding: 14px 20px 40px; }
+.B .line { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 0 18px; align-items: start; border-radius: 8px; }
+.B .line .txt { font-family: var(--font-mono); font-size: 14px; line-height: 30px; white-space: pre-wrap; overflow-wrap: anywhere; padding: 0 12px; min-height: 30px; }
+.B .line.has { background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--tone) 9%, transparent) 30%); }
+.B .line.has.cur { background: color-mix(in oklab, var(--tone) 14%, transparent); box-shadow: inset 3px 0 0 var(--tone); }
+.note { margin: 2px 4px 2px 0; border-radius: 8px; background: var(--panel); box-shadow: var(--edge-shadow); border-left: 3px solid var(--tone); padding: 0 10px; text-align: left; }
+.note .top { display: flex; align-items: center; gap: 10px; min-height: 26px; }
+.note .f { font-family: var(--font-mono); font-size: 12px; color: var(--muted-foreground); flex: none; }
+.note .v { font-family: var(--font-mono); font-size: 14px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note .more { padding: 6px 0 10px; display: none; }
+.note.cur .more { display: block; }
+.note.cur { box-shadow: 0 0 0 1.5px var(--tone), 0 8px 24px -10px rgb(0 0 0 / 50%); }
+.note .more p { margin: 0 0 8px; font-size: 13px; color: var(--muted-foreground); }
+.note .more .acts { display: flex; gap: 6px; }
+.B .gaps { margin: 18px 0 0; padding: 12px; border-radius: 10px; background: color-mix(in oklab, var(--destructive) 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--destructive) 30%, transparent); }
+.B .gaps h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+.B .gaps .note { max-width: 520px; }
+
+/* ---------- C: evidence cards ---------- */
+.C .cards { flex: 1; padding: 16px 20px 40px; display: flex; flex-direction: column; gap: 10px; }
+.C .cards > h3 { margin: 8px 0 0; font-size: 13px; font-weight: 550; color: var(--muted-foreground); }
+.card { border-radius: 12px; background: var(--surface-sunken); box-shadow: var(--edge-shadow); border-left: 4px solid var(--tone); padding: 14px 16px; text-align: left; display: grid; gap: 10px; }
+.card[aria-current="true"] { box-shadow: 0 0 0 1.5px var(--tone), var(--edge-shadow); background: var(--surface-raised); }
+.card .top { display: flex; align-items: center; gap: 10px; }
+.card .f { font-family: var(--font-mono); font-size: 13px; color: var(--muted-foreground); }
+.card .v { font-family: var(--font-mono); font-size: 26px; font-weight: 600; line-height: 32px; }
+.card .v .was { font-size: 16px; font-weight: 450; margin-right: 8px; }
+.card .acts { display: flex; gap: 8px; align-items: center; }
+.card.done { grid-template-columns: 1fr; padding: 9px 16px; gap: 0; }
+.card.done .v { font-size: 15px; line-height: 22px; flex: 1; }
+.C .side { width: 38%; flex: none; }
+.C .side .doc { font-size: 12.5px; line-height: 24px; padding: 14px 18px 30px; color: var(--muted-foreground); }
+.C .side .mark { color: var(--foreground); }
+
+/* ---------- D: focus ---------- */
+.D .map { width: 190px; flex: none; padding: 14px 12px; }
+.D .map .ln { height: 5px; margin: 3px 0; border-radius: 3px; background: color-mix(in oklab, var(--foreground) 9%, transparent); display: block; }
+.D .map button.ln { background: var(--tone); height: 9px; width: 100% !important; box-shadow: 0 0 0 0 var(--tone); }
+.D .map button.ln[aria-current="true"] { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--tone); }
+.D .map .cap { font-size: 11px; color: var(--faint-foreground); margin-bottom: 8px; display: block; }
+.D .focus { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 22px 28px 0; }
+.D .steps { display: flex; gap: 6px; width: min(720px, 100%); }
+.D .steps button { flex: 1; height: 6px; border-radius: 6px; background: color-mix(in oklab, var(--tone) 45%, transparent); }
+.D .steps button.reviewed { background: var(--tone); }
+.D .steps button[aria-current="true"] { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--tone); }
+.D .body { width: min(720px, 100%); flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 24px 0; }
+.D .f { font-family: var(--font-mono); font-size: 15px; color: var(--muted-foreground); display: flex; gap: 12px; align-items: center; }
+.D .v { font-family: var(--font-mono); font-size: 44px; font-weight: 600; line-height: 52px; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.D .v.none { font-family: var(--font-sans); font-size: 28px; color: var(--destructive); }
+.D .quote { font-size: 17px; line-height: 30px; padding: 14px 18px; border-radius: 12px; }
+.D .prev { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.D .prev > div { border-radius: 12px; padding: 12px 14px; background: var(--surface-sunken); box-shadow: var(--inset-shadow); }
+.D .prev .lab { font-size: 12px; color: var(--muted-foreground); margin-bottom: 4px; }
+.D .prev .pv { font-family: var(--font-mono); font-size: 20px; font-weight: 600; }
+.D .foot { width: min(720px, 100%); display: flex; gap: 10px; align-items: center; padding: 16px 0 22px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="mockbar">
+  <span class="label">Mock · review layouts</span>
+  <div class="seg" id="variants"></div>
+  <div class="seg" id="docs"></div>
+  <div class="seg"><button id="theme" aria-pressed="false">Light / dark</button></div>
+  <span class="why" id="why"></span>
+</div>
+<div class="head">
+  <span class="muted">‹ Documents /</span><h1 id="title"></h1><span class="badge" id="type"></span><span class="badge ok">Extracted</span>
+  <span class="spacer"></span>
+  <div class="legend">
+    <span data-state="pending"><span class="chip">To review</span></span>
+    <span data-state="approved"><span class="chip">Approved</span></span>
+    <span data-state="carried"><span class="chip">Carried over</span></span>
+    <span data-state="gap"><span class="chip">Not found</span></span>
+  </div>
+</div>
+<div class="stage" id="stage"></div>
+
+<script>
+const INVOICE = `MERIDIAN OFFICE SUPPLIES LLC
+482 Commerce Way, Suite 210
+Eastport, CA 94702
+INVOICE (REVISED)
+Invoice Number: INV-2025-0847
+Issue Date: 2025-09-14
+Due Date: 2025-11-13
+Payment Terms: Net 60
+Bill To:
+Lomi Labs Inc.
+900 Mission Street, Floor 5
+San Francisco, CA 94103
+Description Qty Unit Price Amount
+----------------------------------------------------------------------
+Standing desk, model SD-400 4 $589.00 $2,356.00
+Ergonomic chair, model EC-220 6 $412.50 $2,475.00
+Monitor arm, dual, model MA-2 6 $89.00 $534.00
+Delivery and assembly 1 $275.00 $275.00
+----------------------------------------------------------------------
+Subtotal: $5,640.00
+Sales Tax (8.625%): $486.45
+Total Due: $6,126.45
+This revised invoice supersedes the version issued on 2025-09-14 and
+reflects two additional ergonomic chairs and updated payment terms.
+Please reference the invoice number on all payments.
+Payments by ACH to the account on file. A late fee of 1.5% per month
+applies to balances outstanding past the due date.`;
+const REPORT = `EASTPORT RENTAL MARKET REPORT (EXCERPT)
+Prepared by Shoreline Market Analytics
+Reporting Period: Q3 2025
+Market Area: Eastport-Harborview Submarket
+MARKET OVERVIEW
+The Eastport-Harborview Submarket continued to tighten through the
+third quarter. The overall vacancy rate declined to 4.2%, down from
+4.9% in the prior quarter, driven by steady absorption of the two
+projects delivered in late 2024 and no new completions this quarter.
+Average asking rent for a one-bedroom unit reached $1,985 per month,
+a year-over-year increase of 3.8%. Two-bedroom units averaged $2,540
+per month over the same period. Concessions remain limited to
+select lease-ups, with most stabilized properties offering none.
+SUPPLY
+No new units were delivered in Q3. One project of 96 units at
+Dockside Commons remains under construction, with completion
+expected in Q2 2026. No additional projects have broken ground
+this year, suggesting constrained supply through at least 2027.
+OUTLOOK
+Shoreline Market Analytics expects vacancy to remain below 5%
+through the next four quarters, with rent growth moderating toward
+3% as affordability pressure builds at the upper end of the market.`;
+const DOCS = {
+  invoice: { label: "Invoice v2 (changed + carried)", title: "Invoice — Meridian Office Supplies", type: "Invoice · v2", text: INVOICE, fields: [
+    { field: "vendor_name", kind: "string", value: "MERIDIAN OFFICE SUPPLIES LLC", quote: "MERIDIAN OFFICE SUPPLIES LLC", state: "carried" },
+    { field: "invoice_number", kind: "string", value: "INV-2025-0847", quote: "Invoice Number: INV-2025-0847", state: "carried" },
+    { field: "issue_date", kind: "date", value: "2025-09-14", quote: "Issue Date: 2025-09-14", state: "carried" },
+    { field: "due_date", kind: "date", value: "2025-11-13", quote: "Due Date: 2025-11-13", state: "changed", prev: { value: "2025-10-14", quote: "Due Date: 2025-10-14", review: "Approved in v1" } },
+    { field: "total_amount", kind: "money", value: "$6,126.45", quote: "Total Due: $6,126.45", state: "changed", prev: { value: "$5,230.29", quote: "Total Due: $5,230.29", review: "Approved in v1" } },
+  ]},
+  report: { label: "Market report (gap, prose)", title: "Market report excerpt — Eastport Rental Market, Q3", type: "Market report · v1", text: REPORT, fields: [
+    { field: "report_quarter", kind: "string", value: "Q3 2025", quote: "Reporting Period: Q3 2025", state: "approved" },
+    { field: "market_area", kind: "string", value: "Eastport-Harborview Submarket", quote: "Market Area: Eastport-Harborview Submarket", state: "pending" },
+    { field: "vacancy_rate", kind: "percent", value: "4.2%", quote: "The overall vacancy rate declined to 4.2%", state: "pending" },
+    { field: "average_rent_1br", kind: "money", value: "$1,985", quote: "Average asking rent for a one-bedroom unit reached $1,985 per month", state: "pending" },
+    { field: "year_over_year_rent_growth", kind: "percent", value: "3.8%", quote: "a year-over-year increase of 3.8%", state: "pending" },
+    { field: "median_household_income", kind: "money", value: null, quote: null, state: "gap", reason: "The document does not state median household income." },
+  ]},
+};
+const VARIANTS = {
+  A: ["A · Louder marks", "Smallest change. Same two panes; text is larger, every quote carries its field name and state colour, and selecting a field dims everything else."],
+  B: ["B · Margin notes", "The value sits on the same line as its quote, like comments in a doc. No looking left and right to match a field to its highlight."],
+  C: ["C · Evidence cards", "Each field shows its quote with a line of context on the card itself, so most values can be judged without reading the document at all."],
+  D: ["D · One at a time", "One field fills the screen: value, quote, previous value. A strip on the left shows where in the document each quote is."],
+};
+const WORD = { pending: "To review", changed: "Changed", approved: "Approved", corrected: "Corrected", carried: "Carried over", gap: "Not found" };
+const state = { variant: "A", doc: "invoice", selected: 0 };
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const doc = () => DOCS[state.doc];
+const isOpen = (f) => f.state === "pending" || f.state === "changed" || f.state === "gap";
+const chip = (f) => `<span data-state="${f.state}"><span class="chip">${WORD[f.state]}</span></span>`;
+
+/** Text as HTML with each quote wrapped in a mark; `tag` adds the field label. */
+function marked(text, fields, { tag = false, from = 0 } = {}) {
+  const spans = fields.map((f, i) => ({ f, i, at: f.quote ? text.indexOf(f.quote) : -1 })).filter((s) => s.at >= 0).sort((a, b) => a.at - b.at);
+  let out = "", at = 0;
+  for (const s of spans) {
+    out += esc(text.slice(at, s.at));
+    out += `<span class="mark" data-state="${s.f.state}" data-i="${s.i + from}" aria-current="${s.i + from === state.selected}">${tag ? `<span class="tag">${s.f.field}</span>` : ""}${esc(s.f.quote)}</span>`;
+    at = s.at + s.f.quote.length;
+  }
+  return out + esc(text.slice(at));
+}
+/** The quote with the lines around it, the quote itself in bold. */
+function excerpt(text, quote, around = 1) {
+  const lines = text.split("\n"); const at = text.indexOf(quote);
+  const first = text.slice(0, at).split("\n").length - 1, last = text.slice(0, at + quote.length).split("\n").length - 1;
+  const part = lines.slice(Math.max(0, first - around), last + around + 1).join("\n");
+  const p = part.indexOf(quote);
+  return esc(part.slice(0, p)) + "<b>" + esc(quote) + "</b>" + esc(part.slice(p + quote.length));
+}
+const valueHtml = (f) => f.value === null ? `<span class="v none">Not found</span>` : `<span class="v">${f.prev ? `<span class="was">${f.prev.value}</span>` : ""}${esc(f.value)}</span>`;
+const acts = (size = "") => `<button class="btn primary ${size}" data-act="approve">Approve <span class="kbd">A</span></button><button class="btn ${size}">Correct <span class="kbd">C</span></button>`;
+const gapActs = (size = "") => `<button class="btn primary ${size}" data-act="approve">Confirm missing <span class="kbd">A</span></button><button class="btn ${size}">Enter value <span class="kbd">C</span></button>`;
+function progress() {
+  const fs = doc().fields, open = fs.filter(isOpen).length;
+  return `<span>${open} of ${fs.length} to review</span><span class="bar"><i style="width:${100 * (fs.length - open) / fs.length}%"></i></span>`;
+}
+
+const RENDER = {
+  A() {
+    const d = doc(), f = d.fields[state.selected];
+    return `<div class="pane" style="flex:1"><div class="panehead">Parsed text <span class="sub mono">${d.type}</span></div>
+      <pre class="doc spot">${marked(d.text, d.fields, { tag: true })}</pre></div>
+    <div class="pane right"><div class="panehead">${progress()}<span class="spacer"></span><button class="btn sm">Approve all</button></div>
+      <div class="rows">${d.fields.map((x, i) => `<button class="row" data-state="${x.state}" data-i="${i}" aria-current="${i === state.selected}"><span><div class="f">${x.field}</div>${valueHtml(x).replace('class="v', 'class="v')}</span>${chip(x)}</button>`).join("")}</div>
+      <div class="detail" data-state="${f.state}">
+        <span class="muted">Extracted</span><span class="big">${f.value ?? "Not found"}</span>
+        <span class="muted">${f.quote ? "Evidence" : "Reason"}</span>${f.quote ? `<div class="quote">${excerpt(d.text, f.quote, 0)}</div>` : `<span>${f.reason}</span>`}
+        ${f.prev ? `<span class="muted">In v1</span><div><span class="mono" style="font-size:16px">${f.prev.value}</span> <span class="muted">· ${f.prev.review}. Its quote is not in v2's text, so the review did not carry over.</span></div>` : ""}
+      </div>
+      <div class="actions">${f.state === "gap" ? gapActs() : acts()}<span class="spacer"></span><span class="muted">J / K to move</span></div></div>`;
+  },
+  B() {
+    const d = doc(); const placed = new Set();
+    const rows = d.text.split("\n").map((line) => {
+      const here = d.fields.map((f, i) => ({ f, i })).filter(({ f }) => f.quote && line.includes(f.quote.split("\n")[0]) && !placed.has(f.field));
+      // A quote that wraps over two lines is anchored where it starts.
+      const starts = d.fields.map((f, i) => ({ f, i })).filter(({ f }) => f.quote && !placed.has(f.field) && !here.some((h) => h.f === f) && d.text.includes(f.quote) && lineOf(d.text, f.quote) === line);
+      const all = [...here, ...starts]; all.forEach(({ f }) => placed.add(f.field));
+      const cur = all.some(({ i }) => i === state.selected);
+      const tone = all[0]?.f.state;
+      let html = esc(line);
+      for (const { f, i } of all) { const q = f.quote.includes(line) ? line : f.quote; if (line.includes(q)) html = html.replace(esc(q), `<span class="mark" data-state="${f.state}" data-i="${i}" aria-current="${i === state.selected}">${esc(q)}</span>`); }
+      return `<div class="line ${all.length ? "has" : ""} ${cur ? "cur" : ""}" ${tone ? `data-state="${tone}"` : ""}><div class="txt">${html || " "}</div><div>${all.map(({ f, i }) => note(f, i)).join("")}</div></div>`;
+    }).join("");
+    const gaps = d.fields.map((f, i) => ({ f, i })).filter(({ f }) => !f.quote);
+    return `<div class="pane" style="flex:1"><div class="panehead">${progress()}<span class="sub">Each value sits beside the line it was read from</span><span class="spacer"></span><button class="btn sm">Approve all</button></div>
+      <div class="sheet">${rows}${gaps.length ? `<div class="gaps"><h3>Not found in the document</h3>${gaps.map(({ f, i }) => note(f, i)).join("")}</div>` : ""}</div></div>`;
+  },
+  C() {
+    const d = doc(); const open = [], done = [];
+    d.fields.forEach((f, i) => (isOpen(f) ? open : done).push([f, i]));
+    const card = ([f, i]) => `<div class="card" role="button" tabindex="0" data-state="${f.state}" data-i="${i}" aria-current="${i === state.selected}">
+        <div class="top"><span class="f">${f.field}</span><span class="spacer"></span>${chip(f)}</div>
+        ${valueHtml(f)}
+        ${f.quote ? `<div class="quote">${excerpt(d.text, f.quote)}</div>` : `<div class="muted">${f.reason}</div>`}
+        ${f.prev ? `<div class="muted" style="font-size:13px">v1 read <span class="mono">${f.prev.quote}</span> · ${f.prev.review}</div>` : ""}
+        <div class="acts">${f.state === "gap" ? gapActs("sm") : acts("sm")}</div></div>`;
+    const row = ([f, i]) => `<div class="card done" role="button" tabindex="0" data-state="${f.state}" data-i="${i}" aria-current="${i === state.selected}"><div class="top"><span class="f" style="width:150px">${f.field}</span>${valueHtml(f)}${chip(f)}</div></div>`;
+    return `<div class="pane" style="flex:1"><div class="panehead">${progress()}<span class="spacer"></span><button class="btn sm">Approve all</button></div>
+      <div class="cards">${open.length ? `<h3>To review · ${open.length}</h3>${open.map(card).join("")}` : `<h3>Nothing left to review</h3>`}${done.length ? `<h3>Reviewed · ${done.length}</h3>${done.map(row).join("")}` : ""}</div></div>
+    <div class="pane side"><div class="panehead">Full text <span class="sub">for when the excerpt is not enough</span></div><pre class="doc">${marked(d.text, d.fields)}</pre></div>`;
+  },
+  D() {
+    const d = doc(), f = d.fields[state.selected];
+    const lines = d.text.split("\n");
+    const map = lines.map((line) => { const i = d.fields.findIndex((x) => x.quote && lineOf(d.text, x.quote) === line); const w = Math.max(12, Math.min(100, line.length * 1.4));
+      return i >= 0 ? `<button class="ln" data-state="${d.fields[i].state}" data-i="${i}" aria-current="${i === state.selected}" title="${d.fields[i].field}"></button>` : `<i class="ln" style="width:${w}%"></i>`; }).join("");
+    return `<div class="pane map"><span class="cap">Where the quotes are</span>${map}</div>
+    <div class="pane focus">
+      <div class="steps">${d.fields.map((x, i) => `<button data-state="${x.state}" class="${isOpen(x) ? "" : "reviewed"}" data-i="${i}" aria-current="${i === state.selected}" title="${x.field}"></button>`).join("")}</div>
+      <div class="body" data-state="${f.state}">
+        <div class="f">${f.field}<span class="badge">${f.kind}</span><span class="spacer"></span>${chip(f)}</div>
+        <div class="v ${f.value === null ? "none" : ""}">${f.value ?? "Not found in the document"}</div>
+        ${f.quote ? `<div class="quote">${excerpt(d.text, f.quote, 2)}</div>` : `<div class="muted" style="font-size:16px">${f.reason}</div>`}
+        ${f.prev ? `<div class="prev"><div><div class="lab">v1 · ${f.prev.review}</div><div class="pv was">${f.prev.value}</div><div class="mono muted" style="font-size:13px">${f.prev.quote}</div></div><div data-state="changed"><div class="lab">v2 · this version</div><div class="pv">${f.value}</div><div class="mono muted" style="font-size:13px">${f.quote}</div></div></div>` : ""}
+      </div>
+      <div class="foot">${f.state === "gap" ? gapActs("lg") : acts("lg")}<span class="spacer"></span><span class="muted">${state.selected + 1} of ${d.fields.length}</span><button class="btn" data-go="-1">‹ <span class="kbd">K</span></button><button class="btn" data-go="1">› <span class="kbd">J</span></button></div>
+    </div>`;
+  },
+};
+function lineOf(text, quote) { const at = text.indexOf(quote); return text.split("\n")[text.slice(0, at).split("\n").length - 1]; }
+function note(f, i) {
+  const cur = i === state.selected;
+  return `<div class="note ${cur ? "cur" : ""}" role="button" tabindex="0" data-state="${f.state}" data-i="${i}">
+    <div class="top"><span class="f">${f.field}</span>${valueHtml(f)}${chip(f)}</div>
+    <div class="more">${f.prev ? `<p>v1 had <span class="mono">${f.prev.value}</span> · ${f.prev.review}. That quote is gone, so it needs a new review.</p>` : ""}${f.state === "gap" ? `<p>${f.reason}</p>` : ""}${f.state === "carried" ? `<p>Approved in v1. The same quote is in this version, so the review carried over.</p>` : ""}
+    <div class="acts">${f.state === "gap" ? gapActs("sm") : isOpen(f) ? acts("sm") : `<button class="btn sm">Change review</button>`}</div></div></div>`;
+}
+
+function seg(id, items, current, onPick) {
+  const el = document.getElementById(id);
+  el.innerHTML = items.map(([key, label]) => `<button data-key="${key}" aria-pressed="${key === current}">${label}</button>`).join("");
+  el.onclick = (e) => { const b = e.target.closest("button"); if (b) onPick(b.dataset.key); };
+}
+function move(by) { const n = doc().fields.length; state.selected = (state.selected + by + n) % n; render(); }
+function approve() {
+  const f = doc().fields[state.selected]; if (!isOpen(f)) return;
+  f.state = "approved"; delete f.prev;
+  const next = doc().fields.findIndex(isOpen); if (next >= 0) state.selected = next;
+  render();
+}
+function render() {
+  seg("variants", Object.entries(VARIANTS).map(([k, v]) => [k, v[0]]), state.variant, (k) => { state.variant = k; render(); });
+  seg("docs", Object.entries(DOCS).map(([k, v]) => [k, v.label]), state.doc, (k) => { state.doc = k; state.selected = Math.max(0, DOCS[k].fields.findIndex(isOpen)); render(); });
+  document.getElementById("why").textContent = VARIANTS[state.variant][1];
+  document.getElementById("title").textContent = doc().title;
+  document.getElementById("type").textContent = doc().type;
+  const stage = document.getElementById("stage");
+  stage.className = "stage " + state.variant;
+  stage.innerHTML = RENDER[state.variant]();
+  stage.querySelector('.mark[aria-current="true"], .line.cur, .card[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
+}
+document.getElementById("stage").addEventListener("click", (e) => {
+  if (e.target.closest("[data-act=approve]")) { const host = e.target.closest("[data-i]"); if (host) state.selected = Number(host.dataset.i); approve(); return; }
+  const go = e.target.closest("[data-go]"); if (go) return move(Number(go.dataset.go));
+  const pick = e.target.closest("[data-i]"); if (pick) { state.selected = Number(pick.dataset.i); render(); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "j") move(1); else if (e.key === "k") move(-1); else if (e.key === "a") approve();
+});
+document.getElementById("theme").onclick = () => document.documentElement.classList.toggle("dark");
+state.selected = doc().fields.findIndex(isOpen);
+render();
+</script>
+</body>
+</html>

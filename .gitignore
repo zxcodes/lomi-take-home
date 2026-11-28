@@ -8,6 +8,5 @@ dist/
 .tsbuild/
 *.tsbuildinfo
 coverage/
-.mocks/
 *.log
 .DS_Store

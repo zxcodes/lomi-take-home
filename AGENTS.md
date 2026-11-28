@@ -63,7 +63,7 @@ What runs locally runs on the deployed host. No workarounds; everything is repro
 
 Every UI change or new user-facing feature starts with mocks, then the build:
 
-1. Write a self-contained HTML file in the repo's ignored `.mocks/` folder: Geist, the app's
+1. Write a self-contained HTML file in the repo's `.mocks/` folder: Geist, the app's
    tokens with a dark/light toggle, 2–4 variants side by side or behind a switcher, real copy
    from `fixtures/`, and every state: empty, queued, extracting, failed, gaps, carried over,
    changed with previous value, many items.

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doc review mock · Documents table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap">
+<style>
+/* Tokens copied from statefold apps/platform/app/styles.css (Graphite light :root, Graphite .dark).
+   Class names below mirror the shadcn primitive each one stands for (data-slot names), so the
+   picked variant maps straight onto Card, Table, Badge, Button, Empty, Alert, Field, Tabs, Sheet,
+   Dialog, Kbd, Item. */
+:root {
+  color-scheme: light;
+  --font-sans: "Geist", "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --background: oklch(0.96 0.003 270);
+  --foreground: oklch(0.2 0.006 270);
+  --panel: oklch(1 0.0015 270);
+  --popover: oklch(1 0.0015 270);
+  --surface-sunken: oklch(0.955 0.003 270);
+  --surface-raised: oklch(0.945 0.003 270);
+  --accent: oklch(0.94 0.0036 270);
+  --border: oklch(0.915 0.0039 270);
+  --input: oklch(0.88 0.0045 270);
+  --muted-foreground: oklch(0.5 0.0075 270);
+  --faint-foreground: oklch(0.66 0.006 270);
+  --primary-foreground: oklch(1 0.0015 270);
+  --brand: oklch(0.53 0.21 268);
+  --brand-foreground: oklch(0.99 0 0);
+  --ring: color-mix(in oklab, var(--brand) 60%, transparent);
+  --destructive: oklch(0.55 0.19 27);
+  --success: oklch(0.53 0.12 160);
+  --status-warning: oklch(0.555 0.13 65);
+  --status-info: oklch(0.5 0.1 240);
+  --status-pending: oklch(0.5 0.012 260);
+  --status-progress: oklch(0.52 0.08 195);
+  --status-working: oklch(0.53 0.1 220);
+  --status-ready: oklch(0.52 0.17 285);
+  --status-success: var(--success);
+  --status-danger: var(--destructive);
+  --card: var(--panel);
+  --primary: var(--foreground);
+  --highlight-top: rgb(255 255 255 / 85%);
+  --edge-shadow: inset 0 0.5px 0 0 var(--highlight-top), 0 0 0 0.5px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 6%);
+  --panel-shadow: 0 0 0 0.5px rgb(0 0 0 / 9%), 0 1px 2px rgb(0 0 0 / 4%);
+  --plate-shadow: inset 0 0 0 1px rgb(0 0 0 / 9%), 0 1px 1px rgb(0 0 0 / 4%);
+  --raised-shadow: inset 0 0.5px 0 0 var(--highlight-top), 0 0 0 0.5px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 6%), 0 8px 24px -8px rgb(0 0 0 / 12%);
+  --overlay-shadow: inset 0 0.5px 0 0 var(--highlight-top), 0 0 0 0.5px rgb(0 0 0 / 14%), 0 2px 4px rgb(0 0 0 / 6%), 0 16px 40px -12px rgb(0 0 0 / 22%);
+  --control-highlight: inset 0 0 0 0.5px rgb(255 255 255 / 22%), 0 0 0 0.5px rgb(0 0 0 / 18%), 0 1px 2px rgb(0 0 0 / 14%);
+  --control-sheen: linear-gradient(rgb(255 255 255 / 14%), rgb(255 255 255 / 0%));
+  --inset-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 11%), inset 0 1px 2px rgb(0 0 0 / 5%);
+  --inset-hover-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 20%), inset 0 1px 2px rgb(0 0 0 / 6%);
+  --plate: var(--panel);
+  --track: rgb(0 0 0 / 5%);
+  --track-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 6%);
+  --thumb: var(--panel);
+  --thumb-shadow: 0 0 0 0.5px rgb(0 0 0 / 10%), 0 1px 2px rgb(0 0 0 / 8%), 0 6px 14px -8px rgb(0 0 0 / 22%);
+  --overlay-backdrop: rgb(15 15 20 / 32%);
+  --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px; --radius-xl: 14px; --radius-2xl: 16px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Quote highlight: brand-tinted mark; the focused quote is stronger. Lives in the primitive. */
+  --mark: color-mix(in oklab, var(--status-warning) 18%, transparent);
+  --mark-strong: color-mix(in oklab, var(--brand) 22%, transparent);
+  --mark-ring: color-mix(in oklab, var(--brand) 55%, transparent);
+}
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.14 0.003 270);
+  --foreground: oklch(0.96 0.0018 270);
+  --panel: oklch(0.18 0.003 270);
+  --popover: oklch(0.25 0.003 270);
+  --surface-sunken: oklch(0.215 0.003 270);
+  --surface-raised: oklch(0.24 0.003 270);
+  --accent: oklch(0.24 0.003 270);
+  --border: rgb(255 255 255 / 8%);
+  --input: rgb(255 255 255 / 12%);
+  --muted-foreground: oklch(0.72 0.0048 270);
+  --faint-foreground: oklch(0.56 0.0042 270);
+  --primary-foreground: oklch(0.14 0.003 270);
+  --brand: oklch(0.57 0.2 268);
+  --ring: color-mix(in oklab, var(--brand) 70%, transparent);
+  --destructive: oklch(0.7 0.17 25);
+  --success: oklch(0.75 0.14 160);
+  --status-warning: oklch(0.8 0.13 78);
+  --status-info: oklch(0.75 0.1 240);
+  --status-pending: oklch(0.72 0.01 260);
+  --status-progress: oklch(0.78 0.09 195);
+  --status-working: oklch(0.8 0.11 210);
+  --status-ready: oklch(0.74 0.13 290);
+  --highlight-top: rgb(255 255 255 / 10%);
+  --edge-shadow: 0 0 0 0.5px rgb(255 255 255 / 10%), 0 -0.5px 0 0 rgb(255 255 255 / 10%);
+  --panel-shadow: 0 0 0 0.5px rgb(255 255 255 / 8%);
+  --plate-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
+  --raised-shadow: 0 0 0 0.5px rgb(255 255 255 / 16%), 0 -0.5px 0 0 var(--highlight-top), 0 1px 2px rgb(0 0 0 / 40%), 0 10px 28px -10px rgb(0 0 0 / 55%);
+  --overlay-shadow: 0 0 0 0.5px rgb(255 255 255 / 18%), 0 -0.5px 0 0 var(--highlight-top), 0 2px 4px rgb(0 0 0 / 35%), 0 20px 48px -12px rgb(0 0 0 / 65%);
+  --control-highlight: inset 0 0 0 0.5px rgb(255 255 255 / 22%), 0 0 0 0.5px rgb(0 0 0 / 20%), 0 1px 2px rgb(0 0 0 / 30%);
+  --control-sheen: linear-gradient(rgb(255 255 255 / 16%), rgb(255 255 255 / 0%));
+  --inset-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 8%), inset 0 1px 2px rgb(0 0 0 / 30%);
+  --inset-hover-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 15%), inset 0 1px 2px rgb(0 0 0 / 30%);
+  --plate: rgb(255 255 255 / 8%);
+  --track: rgb(0 0 0 / 36%);
+  --track-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 8%), inset 0 1px 2px rgb(0 0 0 / 30%);
+  --thumb: rgb(255 255 255 / 7.5%);
+  --thumb-shadow: 0 0 0 0.5px rgb(255 255 255 / 14%), 0 -0.5px 0 0 rgb(255 255 255 / 13%), 0 8px 20px -8px rgb(0 0 0 / 70%);
+  --overlay-backdrop: rgb(0 0 0 / 55%);
+  --mark: color-mix(in oklab, var(--status-warning) 20%, transparent);
+  --mark-strong: color-mix(in oklab, var(--brand) 38%, transparent);
+  --mark-ring: color-mix(in oklab, var(--brand) 75%, transparent);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font-sans); font-weight: 450; font-size: 14px; line-height: 20px;
+  letter-spacing: -0.01em; background: var(--background); color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: color-mix(in oklab, var(--brand) 32%, transparent); }
+button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+.mono { font-family: var(--font-mono); letter-spacing: 0; }
+.num { font-variant-numeric: tabular-nums; }
+.xs { font-size: 12px; line-height: 16px; }
+.ui { font-size: 13px; line-height: 18px; }
+.sm { font-size: 14px; line-height: 20px; }
+.muted { color: var(--muted-foreground); }
+.faint { color: var(--faint-foreground); }
+.medium { font-weight: 550; }
+.row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.grow { flex: 1; min-width: 0; }
+.trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hidden { display: none !important; }
+svg.i { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.xs svg.i, .badge svg.i { width: 14px; height: 14px; }
+
+/* Button */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px;
+  padding: 0 12px; border: 0; border-radius: var(--radius-lg); cursor: pointer; white-space: nowrap;
+  font-size: 14px; font-weight: 500; transition: background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+}
+.btn:active { transform: scale(0.98); }
+.btn:focus-visible, .tab:focus-visible, .item:focus-visible, .input:focus-visible, .textarea:focus-visible, .select:focus-visible {
+  outline: 2px solid var(--ring); outline-offset: 1px;
+}
+.btn[data-variant="default"] { background: var(--brand) var(--control-sheen); color: var(--brand-foreground); box-shadow: var(--control-highlight); }
+.btn[data-variant="default"]:hover { background-color: color-mix(in oklab, var(--brand) 90%, black); }
+.btn[data-variant="outline"] { background: color-mix(in oklab, var(--foreground) 6%, var(--panel)); box-shadow: var(--edge-shadow); }
+.btn[data-variant="outline"]:hover { background: color-mix(in oklab, var(--foreground) 10%, var(--panel)); }
+.btn[data-variant="ghost"] { background: transparent; color: var(--muted-foreground); }
+.btn[data-variant="ghost"]:hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); color: var(--foreground); }
+.btn[data-variant="ghost"][aria-pressed="true"] { background: var(--plate); box-shadow: var(--plate-shadow); color: var(--foreground); }
+.btn[data-variant="link"] { background: none; height: auto; padding: 0; color: var(--brand); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+.btn[data-variant="link"]:active { transform: none; }
+.btn[data-size="sm"] { height: 32px; padding: 0 10px; font-size: 13px; }
+.btn[data-size="xs"] { height: 24px; padding: 0 8px; font-size: 12px; border-radius: var(--radius-md); gap: 4px; }
+.btn[data-size="xs"] svg.i { width: 12px; height: 12px; }
+.btn[data-size="icon-sm"] { width: 32px; height: 32px; padding: 0; }
+.btn:disabled { opacity: .5; pointer-events: none; }
+
+/* Badge / StatusBadge: glyph + word; fill only in dense tables */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; color: var(--muted-foreground);
+}
+.badge[data-tone] { color: var(--tone); }
+.badge[data-fill] { background: color-mix(in oklab, var(--tone, var(--muted-foreground)) 12%, transparent); }
+.badge[data-variant="outline"] { box-shadow: inset 0 0 0 1px var(--border); color: var(--muted-foreground); }
+[data-tone="success"] { --tone: var(--status-success); }
+[data-tone="danger"] { --tone: var(--status-danger); }
+[data-tone="warning"] { --tone: var(--status-warning); }
+[data-tone="info"] { --tone: var(--status-info); }
+[data-tone="pending"] { --tone: var(--status-pending); }
+[data-tone="working"] { --tone: var(--status-working); }
+[data-tone="ready"] { --tone: var(--status-ready); }
+[data-tone="progress"] { --tone: var(--status-progress); }
+.dot { width: 6px; height: 6px; border-radius: 99px; background: currentColor; flex-shrink: 0; }
+.spinner { width: 14px; height: 14px; border-radius: 99px; border: 1.75px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-right-color: currentColor; opacity: .6; } }
+
+/* Card / outlined group (ItemGroup variant="surface") */
+.card { background: var(--card); border-radius: var(--radius-xl); box-shadow: var(--panel-shadow); min-width: 0; }
+.card > .card-header { padding: 14px 16px 0; }
+.card > .card-content { padding: 14px 16px; }
+.group { background: var(--card); border-radius: var(--radius-xl); box-shadow: var(--panel-shadow); overflow: hidden; }
+.group > * + * { border-top: 1px solid var(--border); }
+.item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-width: 0; text-align: left; width: 100%; background: transparent; border: 0; }
+button.item, a.item { cursor: pointer; }
+button.item:hover, a.item:hover, .item[data-hover]:hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); }
+.item[aria-current="true"], .item[data-selected="true"] { background: var(--plate); box-shadow: var(--plate-shadow); }
+
+/* Table */
+.table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 18px; }
+.table th { text-align: left; font-weight: 500; color: var(--muted-foreground); font-size: 12px; padding: 8px 12px; white-space: nowrap; border-bottom: 1px solid var(--border); }
+.table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.table tr:last-child td { border-bottom: 0; }
+.table tbody tr[data-click] { cursor: pointer; }
+.table tbody tr[data-click]:hover td { background: color-mix(in oklab, var(--foreground) 4%, transparent); }
+.table th.r, .table td.r { text-align: right; }
+
+/* Tabs: segmented track + thumb */
+.tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-lg); background: var(--track); box-shadow: var(--track-shadow); }
+.tab { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--muted-foreground); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.tab:hover { color: var(--foreground); }
+.tab[aria-selected="true"] { background: var(--thumb); box-shadow: var(--thumb-shadow); color: var(--foreground); }
+.tab .count { color: var(--faint-foreground); font-variant-numeric: tabular-nums; font-size: 12px; }
+
+/* Alert: unboxed notice row */
+.alert { display: flex; gap: 10px; align-items: flex-start; }
+.alert > svg.i, .alert > .spinner, .alert > .dot { margin-top: 2px; color: var(--tone, var(--muted-foreground)); }
+.alert > .dot { margin-top: 7px; }
+.alert-title { font-size: 14px; font-weight: 550; }
+.alert-desc { font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+
+/* Empty */
+.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; padding: 48px 24px; flex: 1; }
+.empty-media { width: 40px; height: 40px; border-radius: var(--radius-lg); display: grid; place-items: center; background: var(--surface-sunken); box-shadow: var(--inset-shadow); color: var(--muted-foreground); margin-bottom: 6px; }
+.empty-title { font-size: 14px; font-weight: 550; }
+.empty-desc { font-size: 13px; color: var(--muted-foreground); max-width: 360px; margin-bottom: 8px; }
+
+/* Field, Input, Textarea, Select */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: 13px; font-weight: 500; }
+.field-desc { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.input, .textarea, .select { width: 100%; border: 0; border-radius: var(--radius-lg); background: var(--surface-sunken); box-shadow: var(--inset-shadow); padding: 0 10px; height: 36px; font-size: 14px; }
+.input:hover, .textarea:hover, .select:hover { box-shadow: var(--inset-hover-shadow); }
+.textarea { height: auto; min-height: 64px; padding: 8px 10px; resize: vertical; }
+.input::placeholder, .textarea::placeholder { color: var(--faint-foreground); }
+.input[type="file"] { padding: 6px 10px; font-size: 13px; }
+.select { appearance: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--muted-foreground) 50%), linear-gradient(135deg, var(--muted-foreground) 50%, transparent 50%); background-position: calc(100% - 15px) 16px, calc(100% - 11px) 16px; background-size: 4px 4px; background-repeat: no-repeat; padding-right: 28px; }
+
+/* Kbd */
+.kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--radius-sm); font-size: 11px; font-family: var(--font-mono); color: var(--muted-foreground); background: color-mix(in oklab, var(--foreground) 6%, var(--panel)); box-shadow: var(--edge-shadow); }
+
+/* Dialog + Sheet */
+.overlay { position: fixed; inset: 0; background: var(--overlay-backdrop); z-index: 50; display: flex; align-items: center; justify-content: center; animation: fade 200ms var(--ease-out); }
+.dialog { width: min(440px, calc(100vw - 32px)); background: var(--popover); border-radius: var(--radius-2xl); box-shadow: var(--overlay-shadow); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.dialog-title { font-size: 16px; font-weight: 600; }
+.dialog-footer { display: flex; justify-content: flex-end; gap: 8px; }
+.overlay[data-sheet] { justify-content: flex-end; align-items: stretch; }
+.sheet { width: min(520px, 100vw); background: var(--popover); box-shadow: var(--overlay-shadow); padding: 20px; display: flex; flex-direction: column; gap: 16px; overflow: auto; animation: slide 250ms var(--ease-drawer); border-radius: var(--radius-2xl) 0 0 var(--radius-2xl); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes slide { from { transform: translateX(24px); opacity: 0; } }
+
+/* Parsed text well and quote marks */
+.textwell { font-family: var(--font-mono); letter-spacing: 0; font-size: 12.5px; line-height: 20px; white-space: pre; overflow: auto; background: var(--surface-sunken); box-shadow: var(--inset-shadow); border-radius: var(--radius-xl); padding: 14px 16px; tab-size: 4; }
+mark.q { background: var(--mark); color: inherit; border-radius: 3px; padding: 1px 0; cursor: pointer; }
+mark.q[data-on="true"] { background: var(--mark-strong); box-shadow: 0 0 0 1.5px var(--mark-ring); }
+mark.q[data-tone="success"] { background: color-mix(in oklab, var(--status-success) 14%, transparent); }
+mark.q[data-tone="success"][data-on="true"] { background: var(--mark-strong); }
+
+/* Mock controls: a fixed strip that is clearly not part of the product */
+.mockbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 16px; background: color-mix(in oklab, var(--status-ready) 9%, var(--background)); border-bottom: 1px dashed color-mix(in oklab, var(--status-ready) 45%, transparent); font-size: 12px; }
+.mockbar .label { font-family: var(--font-mono); letter-spacing: 0; color: var(--status-ready); font-weight: 600; text-transform: uppercase; font-size: 11px; }
+.mockbar select { height: 28px; font-size: 12px; width: auto; padding-right: 26px; background-position: calc(100% - 14px) 12px, calc(100% - 10px) 12px; }
+.mockbar a { color: var(--muted-foreground); }
+.toast { position: fixed; right: 16px; bottom: 16px; z-index: 60; background: var(--popover); box-shadow: var(--overlay-shadow); border-radius: var(--radius-xl); padding: 10px 14px; font-size: 13px; display: flex; gap: 8px; align-items: center; animation: fade 150ms var(--ease-out); }
+
+/* App shell */
+.page { max-width: 1200px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+.page-header { display: flex; align-items: flex-start; gap: 16px; }
+.page-title { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
+.crumb { display: inline-flex; align-items: center; gap: 4px; color: var(--muted-foreground); font-size: 13px; cursor: pointer; background: none; border: 0; padding: 0; }
+.crumb:hover { color: var(--foreground); }
+.sep { color: var(--faint-foreground); }
+.versions .tab { height: 24px; padding: 0 8px; font-size: 12px; }
+
+
+
+/* ---------- Documents table mock ---------- */
+.toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.search { position: relative; width: 280px; }
+.search svg.i { position: absolute; left: 10px; top: 10px; color: var(--faint-foreground); pointer-events: none; }
+.search .input { padding-left: 32px; height: 36px; font-size: 13px; }
+.search .kbd { position: absolute; right: 8px; top: 8px; }
+.toolbar .select { width: auto; height: 36px; font-size: 13px; padding-right: 30px; }
+.tablecard { overflow: hidden; }
+.dtable { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 18px; table-layout: fixed; }
+.dtable th { text-align: left; font-weight: 500; color: var(--muted-foreground); font-size: 12px; padding: 0 12px; height: 36px; white-space: nowrap; border-bottom: 1px solid var(--border); background: var(--surface-sunken); }
+.dtable th:first-child, .dtable td:first-child { padding-left: 16px; }
+.dtable th:last-child, .dtable td:last-child { padding-right: 12px; }
+.dtable th button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.dtable th button:hover { color: var(--foreground); }
+.dtable td { padding: 0 12px; border-bottom: 1px solid var(--border); vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dtable tbody tr { cursor: pointer; }
+.dtable tbody tr:hover td { background: color-mix(in oklab, var(--foreground) 4%, transparent); }
+.dtable tbody tr:last-child td { border-bottom: 0; }
+.dtable[data-density="two"] td { height: 56px; }
+.dtable[data-density="one"] td { height: 40px; }
+.dtable .title { font-weight: 550; color: var(--foreground); overflow: hidden; text-overflow: ellipsis; }
+.dtable .sub { font-size: 12px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; }
+.dtable td.r, .dtable th.r { text-align: right; }
+.reason { color: var(--status-danger, var(--destructive)); overflow: hidden; text-overflow: ellipsis; }
+.rev { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rev .meter { display: flex; width: 72px; height: 6px; border-radius: 99px; overflow: hidden; background: var(--track); box-shadow: var(--track-shadow); flex-shrink: 0; }
+.rev .meter > span { background: var(--tone); } .rev .meter > span + span { margin-left: 1px; }
+.tfoot { display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; height: 48px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-foreground); }
+.tfoot .select { width: auto; height: 28px; font-size: 12px; padding-right: 26px; background-position: calc(100% - 14px) 12px, calc(100% - 10px) 12px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 4px 0 8px; border-radius: 99px; font-size: 12px; background: var(--plate); box-shadow: var(--plate-shadow); }
+.chip button { all: unset; cursor: pointer; display: inline-flex; width: 16px; height: 16px; align-items: center; justify-content: center; border-radius: 99px; color: var(--muted-foreground); }
+.chip button:hover { background: color-mix(in oklab, var(--foreground) 10%, transparent); color: var(--foreground); }
+.stat { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--radius-lg); min-width: 120px; }
+.stat:hover { background: color-mix(in oklab, var(--foreground) 4%, transparent); }
+.stat[aria-pressed="true"] { background: var(--plate); box-shadow: var(--plate-shadow); }
+.stat b { font-size: 20px; line-height: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: var(--muted-foreground); display: inline-flex; align-items: center; gap: 6px; }
+.bone { display: inline-block; height: 8px; border-radius: 99px; background: var(--track); box-shadow: var(--track-shadow); }
+mark.hit { background: color-mix(in oklab, var(--status-warning) 30%, transparent); color: inherit; border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="mockbar">
+  <span class="label">Mock</span>
+  <span>Documents page</span>
+  <select class="select" id="variant"><option value="A">A · Status tabs</option><option value="B">B · Filter bar, compact rows</option><option value="C">C · Summary cards as filters</option></select>
+  <select class="select" id="state"><option value="many">59 documents</option><option value="few">3 documents (fresh seed)</option><option value="none">Empty</option><option value="loading">Loading</option></select>
+  <span class="grow"></span>
+  <button class="btn" data-variant="outline" data-size="xs" onclick="toggleTheme()">Toggle theme</button>
+</div>
+<div id="app"></div>
+<script>
+const I = {
+  search: '<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  upload: '<svg class="i" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
+  check: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>',
+  alert: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3v.01"/></svg>',
+  clock: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  retry: '<svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>',
+  left: '<svg class="i" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>',
+  right: '<svg class="i" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>',
+  sort: '<svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="m8 10 4-4 4 4M8 14l4 4 4-4"/></svg>',
+  down: '<svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="m7 10 5 5 5-5"/></svg>',
+  x: '<svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="m7 7 10 10M17 7 7 17"/></svg>',
+  file: '<svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7l-4-4Zm0 0v4h4M9 13h6M9 17h4"/></svg>',
+};
+const TYPE = { invoice: "Invoice", lease: "Lease", market_report: "Market report" };
+const FIELDS = { invoice: 5, lease: 5, market_report: 6 };
+function mk(i, title, file, type, version, status, o = {}) {
+  const total = FIELDS[type];
+  return { id: i, title, file, type, version, status, total, pending: 0, approved: 0, corrected: 0, carried: 0, gaps: 0, reason: null, mins: i * 7 + 2, ...o };
+}
+const SEED = [
+  mk(1, "Invoice — Meridian Office Supplies", "invoice-001.v2.pdf", "invoice", 2, "extracted", { pending: 2, carried: 3 }),
+  mk(2, "Lease excerpt — 1200 Harbor Street, Unit 4B", "lease-excerpt-001.pdf", "lease", 1, "extracted", { approved: 4, corrected: 1 }),
+  mk(3, "Market report excerpt — Eastport Rental Market, Q3", "market-report-excerpt-001.pdf", "market_report", 1, "extracted", { pending: 6, gaps: 1 }),
+];
+const VENDORS = ["Northwind Trading", "Acme Supply Co", "Harborview Residential LP", "Shoreline Market Analytics", "Longform Holdings Ltd", "Café Façade & Søn", "Dockside Commons", "Eastport Freight", "Lomi Labs Inc.", "Meridian Office Supplies"];
+const MANY = [...SEED];
+for (let i = 4; i <= 59; i++) {
+  const type = ["invoice", "invoice", "lease", "market_report"][i % 4];
+  const v = VENDORS[i % VENDORS.length];
+  const title = type === "invoice" ? `Invoice ${1000 + i * 7} — ${v}` : type === "lease" ? `Lease — ${v}, Unit ${i}A` : `Market report — ${v}, Q${(i % 4) + 1}`;
+  const file = `${type.replace("_", "-")}-${String(i).padStart(3, "0")}.pdf`;
+  const total = FIELDS[type];
+  if (i % 19 === 0) MANY.push(mk(i, title, file, type, 1, "failed", { reason: i % 38 === 0 ? "Extraction failed after 3 attempts. Last error: The model did not answer within 120s." : "The PDF has no text layer to extract from (it may be a scanned image)." }));
+  else if (i === 5 || i === 6) MANY.push(mk(i, title, file, type, 1, "extracting", { attempt: i === 6 ? 2 : 1 }));
+  else if (i === 7) MANY.push(mk(i, title, file, type, 3, "queued"));
+  else if (i % 5 === 0) MANY.push(mk(i, title, file, type, 1 + (i % 3), "extracted", { approved: total - 1, corrected: 1 }));
+  else if (i % 7 === 0) MANY.push(mk(i, title, file, type, 2, "extracted", { pending: 2, carried: total - 2 }));
+  else if (i % 11 === 0) MANY.push(mk(i, title, file, type, 1, "extracted", { pending: total, gaps: total }));
+  else MANY.push(mk(i, title, file, type, 1, "extracted", { pending: total - (i % 3), approved: i % 3, gaps: i % 6 === 0 ? 1 : 0 }));
+}
+const S = { variant: "A", state: "many", tab: "all", status: "", type: "", q: "", page: 1, size: 25, sort: "updated" };
+const bucket = (d) => d.status === "failed" ? "failed" : d.status === "extracted" ? (d.pending > 0 ? "review" : "done") : "progress";
+const BUCKETS = [["all", "All"], ["review", "To review"], ["progress", "In progress"], ["failed", "Failed"], ["done", "Reviewed"]];
+const docs = () => S.state === "many" ? MANY : S.state === "few" ? SEED.map((d) => ({ ...d, version: 1, pending: d.total, approved: 0, corrected: 0, carried: 0 })) : [];
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function hl(text) { const q = S.q.trim(); if (!q) return esc(text); const i = text.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? esc(text) : esc(text.slice(0, i)) + '<mark class="hit">' + esc(text.slice(i, i + q.length)) + "</mark>" + esc(text.slice(i + q.length)); }
+function filtered() {
+  const q = S.q.trim().toLowerCase();
+  return docs().filter((d) => (S.tab === "all" || bucket(d) === S.tab) && (!S.type || d.type === S.type) && (!q || d.title.toLowerCase().includes(q) || d.file.toLowerCase().includes(q)))
+    .sort((a, b) => S.sort === "title" ? a.title.localeCompare(b.title) : S.sort === "pending" ? b.pending - a.pending : a.mins - b.mins);
+}
+const ago = (m) => m < 60 ? `${m} min ago` : m < 1440 ? `${Math.floor(m / 60)} h ago` : `${Math.floor(m / 1440)} d ago`;
+function statusBadge(d) {
+  if (d.status === "extracted") return `<span class="badge" data-tone="success">${I.check}Extracted</span>`;
+  if (d.status === "failed") return `<span class="badge" data-tone="danger">${I.alert}Failed</span>`;
+  if (d.status === "extracting") return `<span class="badge" data-tone="working"><span class="spinner" style="width:12px;height:12px"></span>Extracting</span>`;
+  return `<span class="badge" data-tone="pending">${I.clock}Queued</span>`;
+}
+function review(d, compact) {
+  if (d.status === "failed") return `<span class="reason" title="${esc(d.reason)}">${esc(d.reason)}</span>`;
+  if (d.status === "extracting") return `<span class="muted">Attempt ${d.attempt} of 3</span>`;
+  if (d.status === "queued") return `<span class="muted">Waiting for a worker</span>`;
+  const done = d.total - d.pending;
+  const seg = (n, tone) => n ? `<span data-tone="${tone}" style="flex:${n}"></span>` : "";
+  const meter = `<span class="meter">${seg(d.approved, "success")}${seg(d.corrected, "info")}${seg(d.carried, "ready")}${d.pending ? `<span style="flex:${d.pending};background:transparent"></span>` : ""}</span>`;
+  const label = d.pending === 0 ? `<span class="muted">All ${d.total} reviewed</span>` : `<span><b class="medium">${d.pending}</b> <span class="muted">of ${d.total} to review</span></span>`;
+  const extra = [d.carried ? `<span class="muted">${d.carried} carried over</span>` : "", d.gaps ? `<span data-tone="warning" style="color:var(--tone)">${d.gaps} ${d.gaps === 1 ? "gap" : "gaps"}</span>` : ""].filter(Boolean).join('<span class="faint"> · </span>');
+  return `<span class="rev">${meter}${label}${extra && !compact ? `<span class="faint">·</span><span class="trunc">${extra}</span>` : extra ? `<span class="faint">·</span><span class="trunc">${extra}</span>` : ""}</span>`;
+}
+const action = (d) => d.status === "failed" ? `<button class="btn" data-variant="outline" data-size="xs" onclick="event.stopPropagation()">${I.retry}Retry</button>` : `<button class="btn" data-variant="ghost" data-size="xs" onclick="event.stopPropagation()">${I.upload}New version</button>`;
+const th = (label, key, cls = "") => `<th class="${cls}" ${key ? "" : ""}>${key ? `<button onclick="S.sort='${key}';render()">${label}${S.sort === key ? I.down : I.sort}</button>` : label}</th>`;
+function table(rows, density) {
+  const two = density === "two";
+  const cols = two ? `<col><col style="width:132px"><col style="width:38%"><col style="width:112px"><col style="width:128px">` : `<col><col style="width:120px"><col style="width:56px"><col style="width:124px"><col style="width:30%"><col style="width:100px"><col style="width:124px">`;
+  const head = two ? `${th("Document", "title")}${th("Status")}${th("Review", "pending")}${th("Updated", "updated")}<th></th>` : `${th("Document", "title")}${th("Type")}${th("Ver.")}${th("Status")}${th("Review", "pending")}${th("Updated", "updated")}<th></th>`;
+  const body = rows.map((d) => two
+    ? `<tr><td><div class="title">${hl(d.title)}</div><div class="sub">${TYPE[d.type]} · v${d.version} · <span class="mono">${hl(d.file)}</span></div></td><td>${statusBadge(d)}</td><td>${review(d)}</td><td class="muted num">${ago(d.mins)}</td><td class="r">${action(d)}</td></tr>`
+    : `<tr><td><span class="title">${hl(d.title)}</span></td><td class="muted">${TYPE[d.type]}</td><td class="muted num">v${d.version}</td><td>${statusBadge(d)}</td><td>${review(d, true)}</td><td class="muted num">${ago(d.mins)}</td><td class="r">${action(d)}</td></tr>`).join("");
+  return `<table class="dtable" data-density="${density}"><colgroup>${cols}</colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+function skeleton(density) {
+  const row = `<tr style="cursor:default"><td><span class="bone" style="width:220px"></span></td><td><span class="bone" style="width:70px"></span></td><td><span class="bone" style="width:160px"></span></td><td><span class="bone" style="width:60px"></span></td><td></td></tr>`;
+  return `<table class="dtable" data-density="${density}"><colgroup><col><col style="width:132px"><col style="width:38%"><col style="width:112px"><col style="width:128px"></colgroup><thead><tr><th>Document</th><th>Status</th><th>Review</th><th>Updated</th><th></th></tr></thead><tbody>${row.repeat(8)}</tbody></table>`;
+}
+function footer(total) {
+  const pages = Math.max(1, Math.ceil(total / S.size)); S.page = Math.min(S.page, pages);
+  const from = total ? (S.page - 1) * S.size + 1 : 0, to = Math.min(total, S.page * S.size);
+  return `<div class="tfoot"><span class="num">${from}–${to} of ${total}</span><span class="grow"></span><span>Rows</span><select class="select" onchange="S.size=+this.value;S.page=1;render()">${[10, 25, 50].map((n) => `<option ${n === S.size ? "selected" : ""}>${n}</option>`).join("")}</select><span class="num">Page ${S.page} of ${pages}</span><button class="btn" data-variant="outline" data-size="icon-sm" style="width:28px;height:28px" aria-label="Previous page" ${S.page === 1 ? "disabled" : ""} onclick="S.page--;render()">${I.left}</button><button class="btn" data-variant="outline" data-size="icon-sm" style="width:28px;height:28px" aria-label="Next page" ${S.page === pages ? "disabled" : ""} onclick="S.page++;render()">${I.right}</button></div>`;
+}
+const searchBox = (w = 280) => `<label class="search" style="width:${w}px">${I.search}<input class="input" id="q" placeholder="Search title or file name" value="${esc(S.q)}" oninput="S.q=this.value;S.page=1;render(true)">${S.q ? "" : '<span class="kbd">/</span>'}</label>`;
+const typeSelect = () => `<select class="select" onchange="S.type=this.value;S.page=1;render()"><option value="">All types</option>${Object.entries(TYPE).map(([k, v]) => `<option value="${k}" ${S.type === k ? "selected" : ""}>${v}</option>`).join("")}</select>`;
+const count = (b) => docs().filter((d) => b === "all" || bucket(d) === b).length;
+function emptyBlock(all) {
+  return all
+    ? `<div class="empty" style="padding:56px 16px"><div class="empty-media">${I.file}</div><div class="empty-title">No documents yet</div><div class="empty-desc">Upload a PDF and choose its type. Values appear here once extraction finishes.</div><button class="btn" data-variant="default" style="margin-top:12px">${I.upload}Upload document</button></div>`
+    : `<div class="empty" style="padding:56px 16px"><div class="empty-media">${I.search}</div><div class="empty-title">No documents match</div><div class="empty-desc">Nothing matches these filters${S.q ? ` and “${esc(S.q)}”` : ""}.</div><button class="btn" data-variant="outline" data-size="sm" style="margin-top:12px" onclick="S.tab='all';S.type='';S.q='';render()">Clear filters</button></div>`;
+}
+function render(keepFocus) {
+  const all = docs(), rows = filtered(), loading = S.state === "loading";
+  const pageRows = rows.slice((S.page - 1) * S.size, S.page * S.size);
+  const header = `<div class="page-header"><div class="col grow" style="gap:4px"><h1 class="page-title">Documents</h1><div class="ui muted">Each extracted value is checked against its quote in the document text.</div></div><button class="btn" data-variant="default">${I.upload}Upload document</button></div>`;
+  const density = S.variant === "B" ? "one" : "two";
+  const body = loading ? skeleton("two") : !all.length ? emptyBlock(true) : !rows.length ? emptyBlock(false) : table(pageRows, density);
+  const foot = loading || !rows.length ? "" : footer(rows.length);
+  let controls;
+  if (S.variant === "A") {
+    controls = `<div class="toolbar"><div class="tabs" role="tablist">${BUCKETS.map(([k, l]) => `<button class="tab" role="tab" aria-selected="${S.tab === k}" onclick="S.tab='${k}';S.page=1;render()">${l}<span class="count">${loading ? "–" : count(k)}</span></button>`).join("")}</div><span class="grow"></span>${typeSelect()}${searchBox()}</div>`;
+  } else if (S.variant === "B") {
+    const chips = [S.tab !== "all" ? [BUCKETS.find((b) => b[0] === S.tab)[1], "S.tab='all'"] : null, S.type ? [TYPE[S.type], "S.type=''"] : null, S.q ? [`“${esc(S.q)}”`, "S.q=''"] : null].filter(Boolean);
+    controls = `<div class="toolbar">${searchBox(360)}<select class="select" onchange="S.tab=this.value;S.page=1;render()">${BUCKETS.map(([k, l]) => `<option value="${k}" ${S.tab === k ? "selected" : ""}>${k === "all" ? "All statuses" : l} (${count(k)})</option>`).join("")}</select>${typeSelect()}<span class="grow"></span><span class="xs muted num">${rows.length} of ${all.length} documents</span></div>${chips.length ? `<div class="toolbar" style="gap:6px">${chips.map(([l, f]) => `<span class="chip">${l}<button aria-label="Remove filter" onclick="${f};S.page=1;render()">${I.x}</button></span>`).join("")}<button class="btn" data-variant="link" data-size="xs" onclick="S.tab='all';S.type='';S.q='';render()">Clear all</button></div>` : ""}`;
+  } else {
+    const tone = { review: "warning", progress: "working", failed: "danger", done: "success", all: "pending" };
+    controls = `<div class="card" style="padding:6px;display:flex;gap:4px;flex-wrap:wrap">${BUCKETS.map(([k, l]) => `<button class="stat" aria-pressed="${S.tab === k}" onclick="S.tab='${k}';S.page=1;render()"><b>${loading ? "–" : count(k)}</b><span><span class="dot" data-tone="${tone[k]}" style="color:var(--tone)"></span>${l}</span></button>`).join("")}</div><div class="toolbar">${searchBox(360)}${typeSelect()}<span class="grow"></span><span class="xs muted num">${rows.length} of ${all.length} documents</span></div>`;
+  }
+  const pos = keepFocus ? document.getElementById("q")?.selectionStart : null;
+  document.getElementById("app").innerHTML = `<div class="page">${header}${all.length || loading ? controls : ""}<div class="card tablecard">${body}${foot}</div></div>`;
+  if (keepFocus) { const q = document.getElementById("q"); q.focus(); q.setSelectionRange(pos, pos); }
+}
+function toggleTheme() { document.documentElement.classList.toggle("dark"); localStorage.setItem("mock-theme", document.documentElement.classList.contains("dark") ? "dark" : "light"); }
+if (localStorage.getItem("mock-theme") === "dark" || (!localStorage.getItem("mock-theme") && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+document.getElementById("variant").onchange = (e) => { S.variant = e.target.value; render(); };
+document.getElementById("state").onchange = (e) => { S.state = e.target.value; S.page = 1; render(); };
+document.addEventListener("keydown", (e) => { if (e.key === "/" && document.activeElement?.id !== "q") { e.preventDefault(); document.getElementById("q")?.focus(); } });
+render();
+</script>
+</body>
+</html>

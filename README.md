@@ -5,7 +5,8 @@ approves or corrects every value. When a revised PDF arrives, reviews whose evid
 change carry over and only the changed values come back for review.
 
 Brief: [`docs/brief.md`](docs/brief.md). Architecture sketch:
-[`docs/arch-tldraw.png`](docs/arch-tldraw.png). In one line: **Postgres remembers, Redis
+[`docs/arch-tldraw.png`](docs/arch-tldraw.png). UI mocks drawn before each build, including the
+ones not picked: [`.mocks/`](.mocks). In one line: **Postgres remembers, Redis
 delivers.**
 
 Live: <https://lomilabs-th.farmaan.dev>. One EC2 instance running the same

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<title>Review cards — mock</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap">
+<style>
+:root {
+  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --background: oklch(0.96 0.003 270); --foreground: oklch(0.2 0.006 270); --panel: oklch(1 0.0015 270);
+  --surface-sunken: oklch(0.955 0.003 270); --surface-raised: oklch(0.945 0.003 270);
+  --border: oklch(0.915 0.0039 270); --input: oklch(0.88 0.0045 270);
+  --muted-foreground: oklch(0.5 0.0075 270); --faint-foreground: oklch(0.66 0.006 270);
+  --brand: oklch(0.53 0.21 268); --brand-foreground: oklch(0.99 0 0);
+  --destructive: oklch(0.55 0.19 27); --success: oklch(0.53 0.12 160);
+  --status-warning: oklch(0.555 0.13 65); --status-info: oklch(0.5 0.1 240); --status-ready: oklch(0.52 0.17 285);
+  --panel-shadow: 0 0 0 0.5px rgb(0 0 0 / 9%), 0 1px 2px rgb(0 0 0 / 4%);
+  --edge-shadow: inset 0 0.5px 0 0 rgb(255 255 255 / 85%), 0 0 0 0.5px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 6%);
+  --inset-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 11%), inset 0 1px 2px rgb(0 0 0 / 5%);
+  --control-highlight: inset 0 0 0 0.5px rgb(255 255 255 / 22%), 0 0 0 0.5px rgb(0 0 0 / 18%), 0 1px 2px rgb(0 0 0 / 14%);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dark {
+  --background: oklch(0.14 0.003 270); --foreground: oklch(0.96 0.0018 270); --panel: oklch(0.18 0.003 270);
+  --surface-sunken: oklch(0.215 0.003 270); --surface-raised: oklch(0.24 0.003 270);
+  --border: rgb(255 255 255 / 8%); --input: rgb(255 255 255 / 12%);
+  --muted-foreground: oklch(0.72 0.0048 270); --faint-foreground: oklch(0.56 0.0042 270);
+  --brand: oklch(0.57 0.2 268);
+  --destructive: oklch(0.7 0.17 25); --success: oklch(0.75 0.14 160);
+  --status-warning: oklch(0.8 0.13 78); --status-info: oklch(0.75 0.1 240); --status-ready: oklch(0.74 0.13 290);
+  --panel-shadow: 0 0 0 0.5px rgb(255 255 255 / 8%);
+  --edge-shadow: 0 0 0 0.5px rgb(255 255 255 / 10%), 0 -0.5px 0 0 rgb(255 255 255 / 10%);
+  --inset-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 8%), inset 0 1px 2px rgb(0 0 0 / 30%);
+  --control-highlight: inset 0 0 0 0.5px rgb(255 255 255 / 22%), 0 0 0 0.5px rgb(0 0 0 / 20%), 0 1px 2px rgb(0 0 0 / 30%);
+}
+
+:root { --plate: var(--panel); --plate-shadow: inset 0 0 0 1px rgb(0 0 0 / 9%), 0 1px 1px rgb(0 0 0 / 4%); --status-pending: oklch(0.5 0.012 260); --mark: color-mix(in oklab, var(--status-warning) 18%, transparent); --mark-reviewed: color-mix(in oklab, var(--success) 14%, transparent); --mark-strong: color-mix(in oklab, var(--brand) 22%, transparent); --mark-ring: color-mix(in oklab, var(--brand) 55%, transparent); }
+.dark { --plate: rgb(255 255 255 / 5%); --plate-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%); --status-pending: oklch(0.72 0.01 260); --mark: color-mix(in oklab, var(--status-warning) 20%, transparent); --mark-strong: color-mix(in oklab, var(--brand) 38%, transparent); --mark-ring: color-mix(in oklab, var(--brand) 75%, transparent); }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-weight: 450; font-size: 14px; line-height: 20px; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+.mono { font-family: var(--font-mono); } .muted { color: var(--muted-foreground); } .faint { color: var(--faint-foreground); } .spacer { flex: 1; }
+.mockbar { display: flex; align-items: center; gap: 14px; padding: 8px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.mockbar .label { font-family: var(--font-mono); color: var(--status-ready); font-weight: 600; text-transform: uppercase; font-size: 11px; }
+.seg { display: inline-flex; background: var(--surface-sunken); box-shadow: var(--inset-shadow); border-radius: 8px; padding: 2px; }
+.seg button { padding: 4px 10px; border-radius: 6px; font-size: 13px; color: var(--muted-foreground); }
+.seg button[aria-pressed="true"] { background: var(--panel); color: var(--foreground); box-shadow: var(--edge-shadow); }
+.why { color: var(--muted-foreground); font-size: 13px; flex: 1 1 320px; }
+.head { display: flex; align-items: center; gap: 10px; padding: 12px 20px; }
+.head h1 { font-size: 15px; font-weight: 600; margin: 0; }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; box-shadow: var(--edge-shadow); color: var(--muted-foreground); }
+.stage { flex: 1; min-height: 0; margin: 0 16px 16px; background: var(--panel); box-shadow: var(--panel-shadow); border-radius: 14px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.pane { min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+.pane.text { border-left: 1px solid var(--border); background: var(--surface-sunken); }
+.panehead { position: sticky; top: 0; z-index: 2; flex: none; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: inherit; border-bottom: 1px solid var(--border); font-weight: 550; }
+.pane:not(.text) .panehead { background: var(--panel); }
+.panehead .sub { font-weight: 450; color: var(--muted-foreground); font-size: 13px; }
+.bar { width: 88px; height: 6px; border-radius: 9px; background: var(--surface-raised); overflow: hidden; } .bar i { display: block; height: 100%; background: var(--brand); }
+.kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; font-size: 10.5px; font-family: var(--font-mono); color: var(--muted-foreground); background: color-mix(in oklab, var(--foreground) 8%, transparent); }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 550; box-shadow: var(--edge-shadow); background: var(--surface-raised); white-space: nowrap; }
+.btn.primary { background: var(--brand); color: var(--brand-foreground); box-shadow: var(--control-highlight); } .btn.primary .kbd { color: inherit; background: rgb(255 255 255 / 18%); }
+.btn.ghost { background: none; box-shadow: none; color: var(--muted-foreground); }
+.doc { font-family: var(--font-mono); font-size: 12.5px; line-height: 22px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 16px 18px 24px; color: var(--muted-foreground); }
+.doc .m { color: var(--foreground); border-radius: 3px; padding: 1px 4px; margin: 0 -4px; background: var(--mark); cursor: pointer; }
+.doc .m.done { background: var(--mark-reviewed); } .doc .m.sel { background: var(--mark-strong); box-shadow: 0 0 0 1.5px var(--mark-ring); }
+
+/* ---- shared card language: one plate, one radius, state only in glyph + badge ---- */
+.list { padding: 6px 12px 20px; display: flex; flex-direction: column; gap: 8px; }
+.grp { display: flex; gap: 6px; padding: 10px 4px 0; font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
+.card { border-radius: 10px; background: var(--plate); box-shadow: var(--plate-shadow); padding: 12px 14px; text-align: left; cursor: default; }
+.card.sel { box-shadow: var(--plate-shadow), 0 0 0 1.5px var(--brand); }
+.field { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted-foreground); }
+.type { font-size: 11.5px; color: var(--faint-foreground); }
+.val { font-family: var(--font-mono); font-weight: 550; font-size: 20px; line-height: 26px; overflow-wrap: anywhere; }
+.val.none { color: var(--status-warning); }
+.was { text-decoration: line-through; color: var(--faint-foreground); font-weight: 450; font-size: 14px; }
+.arrow { color: var(--faint-foreground); font-size: 14px; font-weight: 450; }
+.badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; color: var(--t); }
+.badge.fill { background: color-mix(in oklab, var(--t) 16%, transparent); }
+.t-warning { --t: var(--status-warning); } .t-pending { --t: var(--status-pending); } .t-success { --t: var(--success); } .t-info { --t: var(--status-info); } .t-ready { --t: var(--status-ready); }
+.glyph { width: 14px; height: 14px; flex: none; color: inherit; display: grid; place-items: center; }
+.glyph svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.glyph i { width: 6px; height: 6px; border-radius: 9px; background: currentColor; }
+.well { font-family: var(--font-mono); font-size: 12.5px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-sunken); box-shadow: var(--inset-shadow); border-radius: 8px; padding: 6px 10px; color: var(--muted-foreground); }
+.well b { color: var(--foreground); font-weight: 550; background: color-mix(in oklab, var(--foreground) 8%, transparent); border-radius: 3px; padding: 0 2px; }
+.well.one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.acts { display: flex; gap: 6px; align-items: center; }
+.form { display: grid; gap: 6px; }
+.form input, .form textarea { font: inherit; font-family: var(--font-mono); font-size: 13px; color: var(--foreground); background: var(--surface-sunken); box-shadow: var(--inset-shadow); border: 0; border-radius: 8px; padding: 6px 10px; width: 100%; outline: none; }
+.form input:focus { box-shadow: inset 0 0 0 1.5px var(--brand); }
+.form textarea { font-family: var(--font-sans); resize: none; }
+
+/* B: a quiet header line, then the value column beside the evidence column */
+.card { display: grid; grid-template-columns: minmax(220px, 40%) minmax(0, 1fr); gap: 8px 16px; align-items: start; padding: 10px 14px 12px; }
+.hd { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.state { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--t); }
+.left, .right { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.acts.end { justify-content: flex-end; }
+.B1 .left .acts { padding-top: 2px; }
+</style>
+</head>
+<body>
+<div class="mockbar"><span class="label">Mock · review cards</span><div class="seg" id="variants"></div><div class="seg" id="docs"></div><div class="seg"><button id="theme">Light / dark</button></div><span class="why" id="why"></span></div>
+<div class="head"><span class="muted">‹ Documents /</span><h1 id="title"></h1><span class="tag" id="type"></span><span class="tag" style="color:var(--success)">Extracted</span></div>
+<div class="stage" id="stage"></div>
+<script>
+const INVOICE = `MERIDIAN OFFICE SUPPLIES LLC
+482 Commerce Way, Suite 210
+Eastport, CA 94702
+INVOICE (REVISED)
+Invoice Number: INV-2025-0847
+Issue Date: 2025-09-14
+Due Date: 2025-11-13
+Payment Terms: Net 60
+Bill To:
+Lomi Labs Inc.
+900 Mission Street, Floor 5
+San Francisco, CA 94103
+Description Qty Unit Price Amount
+----------------------------------------------------------------------
+Standing desk, model SD-400 4 $589.00 $2,356.00
+Ergonomic chair, model EC-220 6 $412.50 $2,475.00
+Monitor arm, dual, model MA-2 6 $89.00 $534.00
+Delivery and assembly 1 $275.00 $275.00
+----------------------------------------------------------------------
+Subtotal: $5,640.00
+Sales Tax (8.625%): $486.45
+Total Due: $6,126.45
+This revised invoice supersedes the version issued on 2025-09-14 and
+reflects two additional ergonomic chairs and updated payment terms.
+Please reference the invoice number on all payments.
+Payments by ACH to the account on file. A late fee of 1.5% per month
+applies to balances outstanding past the due date.`;
+const REPORT = `EASTPORT RENTAL MARKET REPORT (EXCERPT)
+Prepared by Shoreline Market Analytics
+Reporting Period: Q3 2025
+Market Area: Eastport-Harborview Submarket
+MARKET OVERVIEW
+The Eastport-Harborview Submarket continued to tighten through the
+third quarter. The overall vacancy rate declined to 4.2%, down from
+4.9% in the prior quarter, driven by steady absorption of the two
+projects delivered in late 2024 and no new completions this quarter.
+Average asking rent for a one-bedroom unit reached $1,985 per month,
+a year-over-year increase of 3.8%. Two-bedroom units averaged $2,540
+per month over the same period. Concessions remain limited to
+select lease-ups, with most stabilized properties offering none.
+SUPPLY
+No new units were delivered in Q3. One project of 96 units at
+Dockside Commons remains under construction, with completion
+expected in Q2 2026. No additional projects have broken ground
+this year, suggesting constrained supply through at least 2027.
+OUTLOOK
+Shoreline Market Analytics expects vacancy to remain below 5%
+through the next four quarters, with rent growth moderating toward
+3% as affordability pressure builds at the upper end of the market.`;
+
+const ICON = {
+  approved: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/></svg>',
+  corrected: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>',
+  carried: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+  gap: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3.5"/></svg>',
+  changed: '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5V14a4 4 0 0 0 4 4h5.5M18 15.5V10a4 4 0 0 0-4-4H8.5"/></svg>',
+};
+const STATE = {
+  changed: ["warning", "Changed", true], gap: ["warning", "Gap", true], new: ["pending", "New", true],
+  approved: ["success", "Approved", false], corrected: ["ready", "Corrected", false], carried: ["info", "Carried over", false],
+};
+const DOCS = {
+  invoice: { label: "Invoice v2", title: "Invoice — Meridian Office Supplies", type: "Invoice · v2", text: INVOICE, fields: [
+    { field: "due_date", kind: "date", value: "2025-11-13", quote: "Due Date: 2025-11-13", state: "changed", prev: "2025-10-14", note: "v1 read Due Date: 2025-10-14, approved Nov 28. That quote is not in v2's text, so the review did not carry over." },
+    { field: "total_amount", kind: "money", value: "$6,126.45", quote: "Total Due: $6,126.45", state: "changed", prev: "$5,230.29", note: "v1 read Total Due: $5,230.29, approved Nov 28. That quote is not in v2's text, so the review did not carry over.", editing: true },
+    { field: "invoice_number", kind: "string", value: "INV-2025-0847", quote: "Invoice Number: INV-2025-0847", state: "carried", note: "Approved in v1 on Nov 28. The v1 quote is still in v2's text and the value is equal." },
+    { field: "issue_date", kind: "date", value: "2025-09-14", quote: "Issue Date: 2025-09-14", state: "carried", note: "Approved in v1 on Nov 28. The v1 quote is still in v2's text and the value is equal." },
+    { field: "vendor_name", kind: "string", value: "Meridian Office Supplies, LLC", quote: "MERIDIAN OFFICE SUPPLIES LLC", state: "corrected", note: "Corrected Nov 28 from MERIDIAN OFFICE SUPPLIES LLC. Note: legal name has a comma." },
+  ]},
+  report: { label: "Market report (gap)", title: "Market report excerpt — Eastport Rental Market, Q3", type: "Market report · v1", text: REPORT, fields: [
+    { field: "median_household_income", kind: "money", value: null, quote: null, state: "gap", note: "The document does not state median household income." },
+    { field: "vacancy_rate", kind: "percent", value: "4.2%", quote: "The overall vacancy rate declined to 4.2%", state: "new" },
+    { field: "average_rent_1br", kind: "money", value: "$1,985", quote: "Average asking rent for a one-bedroom unit reached $1,985 per month", state: "new" },
+    { field: "year_over_year_rent_growth", kind: "percent", value: "3.8%", quote: "a year-over-year increase of 3.8%", state: "new" },
+    { field: "market_area", kind: "string", value: "Eastport-Harborview Submarket", quote: "Market Area: Eastport-Harborview Submarket", state: "new" },
+    { field: "report_quarter", kind: "string", value: "Q3 2025", quote: "Reporting Period: Q3 2025", state: "approved", note: "Approved Nov 28, 13:44 UTC." },
+  ]},
+};
+const VARIANTS = {
+  B1: ["B1 · Decide under the value", "Left column reads top to bottom: the value, why it needs you, the buttons. Right column is only the evidence. The two columns end at about the same height."],
+  B2: ["B2 · Decide under the evidence", "Same card, but the buttons sit under the quote on the right, so the left column is just the value and the reason."],
+};
+const s = { variant: "B1", doc: "invoice", sel: 0 };
+const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const isOpen = (f) => STATE[f.state][2];
+function excerpt(text, quote, around) {
+  const lines = text.split("\n"), at = text.indexOf(quote);
+  const first = text.slice(0, at).split("\n").length - 1, last = text.slice(0, at + quote.length).split("\n").length - 1;
+  const part = lines.slice(Math.max(0, first - around), last + around + 1).join("\n"), p = part.indexOf(quote);
+  return esc(part.slice(0, p)) + "<b>" + esc(quote) + "</b>" + esc(part.slice(p + quote.length));
+}
+const glyph = (f) => `<span class="glyph">${ICON[f.state] ?? "<i></i>"}</span>`;
+const head = (f) => `<div class="hd"><span class="field">${f.field}</span><span class="type">${f.kind}</span><span class="spacer"></span><span class="state t-${STATE[f.state][0]}">${glyph(f)}${STATE[f.state][1]}</span></div>`;
+const value = (f) => f.value === null ? `<div class="val none">No value</div>` : `<div class="val">${f.prev ? `<span class="was">${f.prev}</span> <span class="arrow">→</span> ` : ""}${esc(f.value)}</div>`;
+function acts(f, sel) {
+  const k = (x) => sel ? ` <span class="kbd">${x}</span>` : "";
+  if (f.editing) return `<button class="btn primary">Save correction${k("↵")}</button><button class="btn ghost">Cancel</button>`;
+  if (f.state === "gap") return `<button class="btn primary" data-a>Confirm no value${k("A")}</button><button class="btn">Enter value${k("C")}</button>`;
+  if (isOpen(f)) return `<button class="btn primary" data-a>Approve${k("A")}</button><button class="btn">Correct${k("C")}</button>`;
+  return `<button class="btn">${f.state === "corrected" ? "Edit correction" : "Correct"}${k("C")}</button>`;
+}
+const form = (f) => f.editing ? `<div class="form"><input value="${f.value}"><textarea rows="1" placeholder="Note (optional)"></textarea></div>` : "";
+const note = (f) => `<span class="note">${f.note ?? "Found verbatim in this version's text."}</span>`;
+const well = (f, d) => f.quote ? `<div class="well">${excerpt(d.text, f.quote, 1)}</div>` : `<div class="well">No passage. The model found nothing for this field.</div>`;
+const CARD = {
+  B1: (f, i, d) => `${head(f)}<div class="left">${value(f)}${note(f)}${form(f)}<span class="acts">${acts(f, i === s.sel)}</span></div><div class="right">${well(f, d)}</div>`,
+  B2: (f, i, d) => `${head(f)}<div class="left">${value(f)}${note(f)}</div><div class="right">${well(f, d)}${form(f)}<span class="acts end">${acts(f, i === s.sel)}</span></div>`,
+};
+function seg(id, items, cur, pick) { const el = document.getElementById(id); el.innerHTML = items.map(([k, l]) => `<button data-k="${k}" aria-pressed="${k === cur}">${l}</button>`).join(""); el.onclick = (e) => { const b = e.target.closest("button"); if (b) pick(b.dataset.k); }; }
+function render() {
+  const d = DOCS[s.doc];
+  seg("variants", Object.entries(VARIANTS).map(([k, v]) => [k, v[0]]), s.variant, (k) => { s.variant = k; render(); });
+  seg("docs", Object.entries(DOCS).map(([k, v]) => [k, v.label]), s.doc, (k) => { s.doc = k; s.sel = 0; render(); });
+  document.getElementById("why").textContent = VARIANTS[s.variant][1];
+  document.getElementById("title").textContent = d.title; document.getElementById("type").textContent = d.type;
+  const todo = d.fields.filter(isOpen).length;
+  const group = (label, pick) => { const rows = d.fields.map((f, i) => [f, i]).filter(([f]) => pick(f)); return rows.length ? `<div class="grp">${label} <span class="faint">${rows.length}</span></div>` + rows.map(([f, i]) => `<div class="card ${i === s.sel ? "sel" : ""}" data-i="${i}">${CARD[s.variant](f, i, d)}</div>`).join("") : ""; };
+  let doc = esc(d.text);
+  d.fields.forEach((f, i) => { if (f.quote) doc = doc.replace(esc(f.quote), `<span class="m ${isOpen(f) ? "" : "done"} ${i === s.sel ? "sel" : ""}" data-i="${i}">${esc(f.quote)}</span>`); });
+  const stage = document.getElementById("stage"); const y = stage.querySelector(".pane")?.scrollTop ?? 0;
+  stage.innerHTML = `<div class="pane ${s.variant}"><div class="panehead"><span>${todo ? `${todo} of ${d.fields.length} to review` : `All ${d.fields.length} reviewed`}</span><span class="bar"><i style="width:${100 * (d.fields.length - todo) / d.fields.length}%"></i></span><span class="spacer"></span><button class="btn">Approve all</button></div><div class="list">${group("To review", isOpen)}${group("Reviewed", (f) => !isOpen(f))}</div></div>
+    <div class="pane text"><div class="panehead">Full text <span class="sub mono">${s.doc === "invoice" ? "invoice-001.v2.pdf" : "market-report-excerpt-001.pdf"}</span></div><pre class="doc">${doc}</pre></div>`;
+  stage.querySelector(".pane").scrollTop = y;
+}
+function approve(i) { const f = DOCS[s.doc].fields[i]; if (!isOpen(f) || f.editing) return; f.state = "approved"; f.note = "Approved just now."; delete f.prev; const n = DOCS[s.doc].fields.findIndex(isOpen); if (n >= 0) s.sel = n; render(); }
+document.getElementById("stage").addEventListener("click", (e) => { const h = e.target.closest("[data-i]"); if (!h) return; const i = Number(h.dataset.i); if (e.target.closest("[data-a]")) return approve(i); if (e.target.closest("input, textarea")) return; s.sel = i; render(); });
+document.addEventListener("keydown", (e) => { if (e.target.closest("input, textarea")) return; const n = DOCS[s.doc].fields.length; if (e.key === "j") { s.sel = (s.sel + 1) % n; render(); } else if (e.key === "k") { s.sel = (s.sel + n - 1) % n; render(); } else if (e.key === "a") approve(s.sel); });
+document.getElementById("theme").onclick = () => document.documentElement.classList.toggle("dark");
+render();
+</script>
+</body>
+</html>
