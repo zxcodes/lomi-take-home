@@ -112,6 +112,10 @@ the current type is listed, disabled and marked "Current". One confirm: "Change 
 When an extracted current version has no value at all, a warning strip in the review pane reads
 "No field was found. Is this a lease?" with a Change type button.
 
+**Approve all.** An outline `xs` button at the right end of the progress head, shown on the
+current version when two or more pending values have an extracted value. It opens a confirm
+dialog ("Approve 5 values") that says gaps stay pending. Gaps are never approved in bulk.
+
 **Field row.** Uniform 48px, `grid-cols-[16px_1fr_auto]`, `gap-2.5`, `px-2`, `rounded-lg`:
 glyph, then field name (`text-name`) over value (`text-ui font-strong` mono), then the row
 badge. Rows sit 2px apart. Selected row: `bg-plate shadow-plate`, unchanged on hover; other rows

@@ -7,11 +7,13 @@ import {
   TextAlignLeftIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 
 import { ActionBar } from "./action-bar";
+import { ApproveAllDialog } from "./approve-all-dialog";
 import { DocumentText } from "./document-text";
 import { FieldList } from "./field-list";
 import { Inspector } from "./inspector";
@@ -43,7 +45,10 @@ export function ExtractedWorkspace({
   const session = useReviewSession(detail);
   const { version } = detail;
   const { selected } = session;
+  const [approveAllOpen, setApproveAllOpen] = useState(false);
   if (selected === undefined) return null;
+  const pending = version.values.filter((value) => value.review.state === "pending");
+  const approvable = pending.filter((value) => value.value !== null).length;
 
   return (
     <Split>
@@ -55,7 +60,11 @@ export function ExtractedWorkspace({
       />
 
       <ReviewPane>
-        <ProgressHead version={version} />
+        <ProgressHead
+          version={version}
+          approvable={session.readOnly ? 0 : approvable}
+          onApproveAll={() => setApproveAllOpen(true)}
+        />
         {session.readOnly ? (
           <PaneStrip icon={SquareLock02Icon} tone="info">
             Viewing v{version.version}, read-only. Evidence is located in v{version.version}'s own
@@ -126,6 +135,13 @@ export function ExtractedWorkspace({
             onGoToCurrent={onGoToCurrent}
           />
         </PaneFoot>
+        <ApproveAllDialog
+          open={approveAllOpen}
+          documentId={detail.id}
+          values={approvable}
+          gaps={pending.length - approvable}
+          onClose={() => setApproveAllOpen(false)}
+        />
       </ReviewPane>
     </Split>
   );
@@ -193,7 +209,15 @@ function TextPane({
 }
 
 /** `3 of 5 to review`, the meter, and what the reviewed ones are. */
-function ProgressHead({ version }: { version: VersionDetail }) {
+function ProgressHead({
+  version,
+  approvable,
+  onApproveAll,
+}: {
+  version: VersionDetail;
+  approvable: number;
+  onApproveAll: () => void;
+}) {
   const { progress } = version;
   const breakdown = [
     progress.approved > 0 ? `${progress.approved} approved` : null,
@@ -215,9 +239,14 @@ function ProgressHead({ version }: { version: VersionDetail }) {
         </span>
       )}
       <ProgressMeter progress={progress} />
-      <span className="min-w-0 truncate text-ui text-muted-foreground">
+      <span className="min-w-0 flex-1 truncate text-ui text-muted-foreground">
         {breakdown.join(" · ")}
       </span>
+      {approvable > 1 ? (
+        <Button variant="outline" size="xs" onClick={onApproveAll}>
+          Approve all
+        </Button>
+      ) : null}
     </PaneHead>
   );
 }

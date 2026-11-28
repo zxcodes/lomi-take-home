@@ -197,6 +197,12 @@ export type ReviewRequest = z.infer<typeof ReviewRequest>;
 export const ChangeTypeRequest = z.strictObject({ type: DocumentType });
 export type ChangeTypeRequest = z.infer<typeof ChangeTypeRequest>;
 
+/** `POST /documents/:id/approve`: how many pending values were approved. Gaps are left pending. */
+export const ApprovePendingResult = z.strictObject({
+  approved: z.number().int().nonnegative(),
+});
+export type ApprovePendingResult = z.infer<typeof ApprovePendingResult>;
+
 /** 202 from an upload, a new version, a type change or a retry: the work is queued, not done. */
 export const ExtractionAccepted = z.strictObject({
   /** The document id. */

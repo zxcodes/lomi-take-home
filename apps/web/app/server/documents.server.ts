@@ -12,6 +12,8 @@ import {
   lockDocument,
 } from "@doc-review/database/queries/documents";
 import {
+  approvePendingValues,
+  getCurrentVersionForReview,
   getValueDocumentId,
   getValueForReview,
   insertReview,
@@ -22,6 +24,7 @@ import { changeDocumentType, retryVersion } from "@doc-review/database/uploads";
 import { locateQuote } from "@doc-review/extraction/evidence";
 import {
   StoredVersionStatus,
+  type ApprovePendingResult,
   type ChangeTypeRequest,
   type DocumentDetail,
   type DocumentList,
@@ -280,6 +283,25 @@ export async function reviewValue(valueId: string, review: ReviewRequest): Promi
   // Unreachable: the value was just reviewed and values are never deleted.
   if (view === undefined) throw new Error(`Value ${valueId} vanished`);
   return view;
+}
+
+/**
+ * Approves every pending value of the current version that has an extracted value, in one
+ * transaction. Gaps stay pending. Approving nothing is not an error: a second click, or one
+ * racing another reviewer, simply finds nothing left.
+ */
+export async function approvePending(documentId: string): Promise<ApprovePendingResult> {
+  return sql.begin(async (tx) => {
+    // The same lock a new version takes, so the version approved is still current at commit.
+    const document = await lockDocument(tx, { id: documentId });
+    if (document === null) throw new ApiFailure("not_found", `No document ${documentId}.`);
+    const current = await getCurrentVersionForReview(tx, { documentId });
+    if (current === null || current.status !== "extracted") {
+      throw new ApiFailure("conflict", "Values can be reviewed once extraction has finished.");
+    }
+    const approved = await approvePendingValues(tx, { versionId: current.id });
+    return { approved: approved.length };
+  });
 }
 
 async function valueViews(

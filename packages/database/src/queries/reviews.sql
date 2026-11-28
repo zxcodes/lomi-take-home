@@ -60,3 +60,22 @@ where ev.id = @id;
 insert into reviews (value_id, decision, corrected_value, note)
 values (@value_id, @decision, sqlc.narg(corrected_value), sqlc.narg(note))
 returning id;
+
+-- name: GetCurrentVersionForReview :one
+-- Run after LockDocument, like GetValueForReview.
+select id, status
+from document_versions
+where document_id = @document_id
+order by version desc
+limit 1;
+
+-- name: ApprovePendingValues :many
+-- Approves every value of the version that has an extracted value and no review yet. Gaps are
+-- left out: confirming that a document lacks a value is a decision made one at a time.
+insert into reviews (value_id, decision)
+select ev.id, 'approved'
+from extracted_values ev
+where ev.version_id = @version_id
+  and ev.value is not null
+  and not exists (select 1 from reviews r where r.value_id = ev.id)
+returning value_id;

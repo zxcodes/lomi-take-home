@@ -14,6 +14,7 @@ import { Route as DocumentsRouteImport } from './routes/documents'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as DocumentsDocumentIdRouteImport } from './routes/documents.$documentId'
 import { Route as ReviewDocumentIdRouteImport } from './routes/review.$documentId'
+import { Route as DocumentsDocumentIdApproveRouteImport } from './routes/documents.$documentId.approve'
 import { Route as DocumentsDocumentIdProgressRouteImport } from './routes/documents.$documentId.progress'
 import { Route as DocumentsDocumentIdRetryRouteImport } from './routes/documents.$documentId.retry'
 import { Route as DocumentsDocumentIdTypeRouteImport } from './routes/documents.$documentId.type'
@@ -45,6 +46,12 @@ const ReviewDocumentIdRoute = ReviewDocumentIdRouteImport.update({
   path: '/review/$documentId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocumentsDocumentIdApproveRoute =
+  DocumentsDocumentIdApproveRouteImport.update({
+    id: '/approve',
+    path: '/approve',
+    getParentRoute: () => DocumentsDocumentIdRoute,
+  } as any)
 const DocumentsDocumentIdProgressRoute =
   DocumentsDocumentIdProgressRouteImport.update({
     id: '/progress',
@@ -80,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRouteWithChildren
   '/review/$documentId': typeof ReviewDocumentIdRoute
+  '/documents/$documentId/approve': typeof DocumentsDocumentIdApproveRoute
   '/documents/$documentId/progress': typeof DocumentsDocumentIdProgressRoute
   '/documents/$documentId/retry': typeof DocumentsDocumentIdRetryRoute
   '/documents/$documentId/type': typeof DocumentsDocumentIdTypeRoute
@@ -92,6 +100,7 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRouteWithChildren
   '/review/$documentId': typeof ReviewDocumentIdRoute
+  '/documents/$documentId/approve': typeof DocumentsDocumentIdApproveRoute
   '/documents/$documentId/progress': typeof DocumentsDocumentIdProgressRoute
   '/documents/$documentId/retry': typeof DocumentsDocumentIdRetryRoute
   '/documents/$documentId/type': typeof DocumentsDocumentIdTypeRoute
@@ -105,6 +114,7 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/documents/$documentId': typeof DocumentsDocumentIdRouteWithChildren
   '/review/$documentId': typeof ReviewDocumentIdRoute
+  '/documents/$documentId/approve': typeof DocumentsDocumentIdApproveRoute
   '/documents/$documentId/progress': typeof DocumentsDocumentIdProgressRoute
   '/documents/$documentId/retry': typeof DocumentsDocumentIdRetryRoute
   '/documents/$documentId/type': typeof DocumentsDocumentIdTypeRoute
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/documents/$documentId'
     | '/review/$documentId'
+    | '/documents/$documentId/approve'
     | '/documents/$documentId/progress'
     | '/documents/$documentId/retry'
     | '/documents/$documentId/type'
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/documents/$documentId'
     | '/review/$documentId'
+    | '/documents/$documentId/approve'
     | '/documents/$documentId/progress'
     | '/documents/$documentId/retry'
     | '/documents/$documentId/type'
@@ -143,6 +155,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/documents/$documentId'
     | '/review/$documentId'
+    | '/documents/$documentId/approve'
     | '/documents/$documentId/progress'
     | '/documents/$documentId/retry'
     | '/documents/$documentId/type'
@@ -195,6 +208,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReviewDocumentIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/documents/$documentId/approve': {
+      id: '/documents/$documentId/approve'
+      path: '/approve'
+      fullPath: '/documents/$documentId/approve'
+      preLoaderRoute: typeof DocumentsDocumentIdApproveRouteImport
+      parentRoute: typeof DocumentsDocumentIdRoute
+    }
     '/documents/$documentId/progress': {
       id: '/documents/$documentId/progress'
       path: '/progress'
@@ -234,6 +254,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface DocumentsDocumentIdRouteChildren {
+  DocumentsDocumentIdApproveRoute: typeof DocumentsDocumentIdApproveRoute
   DocumentsDocumentIdProgressRoute: typeof DocumentsDocumentIdProgressRoute
   DocumentsDocumentIdRetryRoute: typeof DocumentsDocumentIdRetryRoute
   DocumentsDocumentIdTypeRoute: typeof DocumentsDocumentIdTypeRoute
@@ -241,6 +262,7 @@ interface DocumentsDocumentIdRouteChildren {
 }
 
 const DocumentsDocumentIdRouteChildren: DocumentsDocumentIdRouteChildren = {
+  DocumentsDocumentIdApproveRoute: DocumentsDocumentIdApproveRoute,
   DocumentsDocumentIdProgressRoute: DocumentsDocumentIdProgressRoute,
   DocumentsDocumentIdRetryRoute: DocumentsDocumentIdRetryRoute,
   DocumentsDocumentIdTypeRoute: DocumentsDocumentIdTypeRoute,

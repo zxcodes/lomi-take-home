@@ -178,3 +178,54 @@ export async function insertReview(sql: Sql, args: InsertReviewArgs): Promise<In
         id: row[0]
     };
 }
+
+export const getCurrentVersionForReviewQuery = `-- name: GetCurrentVersionForReview :one
+select id, status
+from document_versions
+where document_id = $1
+order by version desc
+limit 1`;
+
+export interface GetCurrentVersionForReviewArgs {
+    documentId: string;
+}
+
+export interface GetCurrentVersionForReviewRow {
+    id: string;
+    status: string;
+}
+
+export async function getCurrentVersionForReview(sql: Sql, args: GetCurrentVersionForReviewArgs): Promise<GetCurrentVersionForReviewRow | null> {
+    const rows = await sql.unsafe(getCurrentVersionForReviewQuery, [args.documentId], { prepare: true }).values();
+    if (rows.length !== 1) {
+        return null;
+    }
+    const row = rows[0]!;
+    return {
+        id: row[0],
+        status: row[1]
+    };
+}
+
+export const approvePendingValuesQuery = `-- name: ApprovePendingValues :many
+insert into reviews (value_id, decision)
+select ev.id, 'approved'
+from extracted_values ev
+where ev.version_id = $1
+  and ev.value is not null
+  and not exists (select 1 from reviews r where r.value_id = ev.id)
+returning value_id`;
+
+export interface ApprovePendingValuesArgs {
+    versionId: string;
+}
+
+export interface ApprovePendingValuesRow {
+    valueId: string;
+}
+
+export async function approvePendingValues(sql: Sql, args: ApprovePendingValuesArgs): Promise<ApprovePendingValuesRow[]> {
+    return (await sql.unsafe(approvePendingValuesQuery, [args.versionId], { prepare: true }).values()).map(row => ({
+        valueId: row[0]
+    }));
+}

@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { ApiFailure } from "./api-error.server";
 import {
+  approvePending,
   changeType,
   getDocumentDetail,
   listDocumentSummaries,
@@ -46,3 +47,7 @@ export const retryExtraction = createServerFn({ method: "POST" })
 export const changeDocumentType = createServerFn({ method: "POST" })
   .validator(ChangeTypeRequest.extend({ documentId: z.string().min(1) }))
   .handler(({ data }) => changeType(data.documentId, { type: data.type }));
+
+export const approvePendingValues = createServerFn({ method: "POST" })
+  .validator(z.strictObject({ documentId: z.string().min(1) }))
+  .handler(({ data }) => approvePending(data.documentId));
