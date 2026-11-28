@@ -35,7 +35,7 @@ export const DocumentListSearch = z.object({
   type: DocumentType.optional().catch(undefined),
   q: z
     .union([z.string(), z.number()])
-    .transform((value) => String(value).trim())
+    .transform((value) => String(value).trim().slice(0, 200))
     .transform((value) => (value === "" ? undefined : value))
     .optional()
     .catch(undefined),

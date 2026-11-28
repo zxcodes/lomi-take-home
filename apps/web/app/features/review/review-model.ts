@@ -10,10 +10,10 @@ export const CORRECTION_FORM_ID = "correction-form";
 
 export type RowState = "approved" | "corrected" | "carried" | "gap" | "changed" | "new";
 
-// Display only: the same whitespace-collapsed NFC form the evidence check uses, so a quote
+// Display only: the same whitespace-collapsed NFKC form the evidence check uses, so a quote
 // that differs only in line breaks still reads as the same passage.
 export function collapseText(text: string): string {
-  return text.normalize("NFC").replaceAll(/\s+/gu, " ").trim();
+  return text.normalize("NFKC").replaceAll(/\s+/gu, " ").trim();
 }
 
 export function sameText(left: string | null, right: string | null): boolean {

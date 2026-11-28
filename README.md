@@ -18,9 +18,14 @@ pnpm run setup
 
 This installs dependencies, creates `.env`, asks for an OpenRouter key
 (<https://openrouter.ai/keys>) and starts the stack. It is `pnpm run setup` because plain
-`pnpm setup` is pnpm's own command. Without Node, `cp .env.example .env`, set
-`OPENROUTER_API_KEY`, and `docker compose up --build` does the same. `pnpm db:reset` wipes the
-database and starts again from the seed.
+`pnpm setup` is pnpm's own command. With Docker alone, this does the same:
+
+```sh
+cp .env.example .env      # then set OPENROUTER_API_KEY
+docker compose up --build
+```
+
+`pnpm db:reset` wipes the database and starts again from the seed.
 
 Open <http://localhost:4000>. `.env.example` uses `openrouter/free`, which is slow and flaky;
 set `EXTRACTION_MODEL=anthropic/claude-sonnet-5.5` to judge extraction quality.
@@ -105,6 +110,8 @@ stored; three failed attempts end in `failed` with a Retry button.
 - **"Unchanged"**: a review carries only if the previous quote is still in the new version's
   text and the value is equal. Text is compared after NFKC and whitespace collapsing, as a
   substring, so the document can reflow. The anchor is the document, never two model outputs.
+  A value the model formats differently (say, another letter case) counts as changed and comes
+  back pending: an extra review is the safe side. A confirmed gap is also asked again.
 - **Evidence**: the same substring check against that version's own text. A missing quote
   makes the value a gap with a reason; the rejected quote is kept for the reviewer.
 - **New version mid-extraction: supersede.** The new version is current at once; the old

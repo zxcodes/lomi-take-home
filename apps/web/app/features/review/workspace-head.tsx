@@ -62,7 +62,7 @@ export function WorkspaceHead({
         <Tabs
           value={String(viewed.version)}
           onValueChange={(next) => onSelectVersion(Number(next))}
-          className="shrink-0"
+          className="max-w-full min-w-0 overflow-x-auto"
         >
           <TabsList size="sm" aria-label="Version">
             {detail.versions.map((summary) => (

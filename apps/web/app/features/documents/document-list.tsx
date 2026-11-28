@@ -245,7 +245,7 @@ function DocumentTable({
   const last = lastPage(list);
   return (
     <>
-      <Table>
+      <Table className="min-w-240">
         <DocumentTableColumns />
         <TableHeader>
           <TableRow>
@@ -359,6 +359,7 @@ function SearchBox({
         aria-label="Search title or file name"
         placeholder="Search title or file name"
         autoComplete="off"
+        maxLength={200}
         value={draft}
         onChange={(event) => change(event.target.value)}
         variant="search"

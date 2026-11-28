@@ -37,8 +37,14 @@ export function NotReadyWorkspace({
   const fields = EXPECTED_FIELDS[version.type];
   const supersededBy =
     detail.versions.find((summary) => summary.version > version.version)?.version ?? null;
-  const earlierSuperseded = detail.versions.filter(
-    (summary) => summary.status === "superseded" && summary.version < version.version,
+  // The superseded versions directly before this one: uploads that arrived before the one
+  // ahead of them finished, so none of them has values.
+  const before = detail.versions
+    .filter((summary) => summary.version < version.version)
+    .sort((left, right) => right.version - left.version);
+  const firstKept = before.findIndex((summary) => summary.status !== "superseded");
+  const skipped = (firstKept === -1 ? before : before.slice(0, firstKept)).map(
+    (summary) => summary.version,
   );
 
   return (
@@ -59,12 +65,16 @@ export function NotReadyWorkspace({
           {version.parsedText === null ? (
             <Empty>
               <EmptyHeader>
-                <EmptyTitle>No parsed text yet</EmptyTitle>
+                <EmptyTitle>
+                  {version.status === "failed" || version.status === "superseded"
+                    ? "No parsed text"
+                    : "No parsed text yet"}
+                </EmptyTitle>
                 <EmptyDescription>{emptyTextReason(detail)}</EmptyDescription>
               </EmptyHeader>
             </Empty>
           ) : (
-            <pre className="m-0 min-w-max px-4.5 pt-4 pb-6 font-mono text-code leading-5.5 tracking-normal whitespace-pre">
+            <pre className="m-0 px-4.5 pt-4 pb-6 font-mono text-code leading-5.5 tracking-normal wrap-anywhere whitespace-pre-wrap">
               {version.parsedText}
             </pre>
           )}
@@ -78,11 +88,13 @@ export function NotReadyWorkspace({
             for {DOCUMENT_TYPE_LABEL[version.type].toLowerCase()} documents
           </span>
         </PaneHead>
-        {earlierSuperseded.map((summary) => (
-          <PaneStrip key={summary.version} icon={Layers01Icon} tone="pending">
-            v{summary.version} was superseded by this version and has no values.
+        {skipped.length === 0 ? null : (
+          <PaneStrip icon={Layers01Icon} tone="pending">
+            {skipped.length === 1
+              ? `v${skipped[0]} was superseded before it finished and has no values.`
+              : `v${skipped.at(-1)} to v${skipped[0]} were superseded before they finished and have no values.`}
           </PaneStrip>
-        ))}
+        )}
         <div className="min-h-0 flex-1 overflow-auto">
           <div className="border-b border-border p-4">
             <StatusNotice detail={detail} supersededBy={supersededBy} />
