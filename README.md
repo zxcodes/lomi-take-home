@@ -11,9 +11,20 @@ remembers, Redis delivers.**
 ## Run it
 
 ```sh
-cp .env.example .env      # then set OPENROUTER_API_KEY (https://openrouter.ai/keys)
+pnpm run setup
+```
+
+That installs dependencies, copies `.env.example` to `.env`, asks for an OpenRouter key
+(<https://openrouter.ai/keys>) if `.env` has none, and starts the stack with
+`docker compose up --build --detach --wait`. It needs Node 24, pnpm and Docker. It is `pnpm run
+setup` because plain `pnpm setup` is pnpm's own command. By hand, the same thing is:
+
+```sh
+cp .env.example .env      # then set OPENROUTER_API_KEY
 docker compose up --build
 ```
+
+`pnpm db:reset` drops the database volume and starts again from the three seeded documents.
 
 Open <http://localhost:4000>. Compose starts Postgres and Redis, applies migrations, seeds
 version 1 of the three fixture documents as `queued`, then starts `web` and `worker`. Compose
@@ -193,7 +204,6 @@ Each rule was broken on purpose once to confirm its test fails.
   quote length or a check that the value appears inside the quote would be the next step.
 - **No retry backoff**: retries are spaced only by the 5s sweep.
 - **The document pane shows parsed text, not the rendered PDF.**
-- **No pagination** on the document list.
 
 ## At 10,000 documents
 
@@ -201,8 +211,8 @@ Each rule was broken on purpose once to confirm its test fails.
   buffer cache.
 - The sweeper takes one transaction per unfinished version. Batch it with `SKIP LOCKED` and
   enqueue with a pipeline.
-- Paginate the list and keep progress counts in a per-version summary updated on review, rather
-  than aggregating on every read.
+- The list is paged, but every read aggregates progress per version: about 0.7s at 10,000
+  documents. Keep the counts in a per-version summary updated on review instead.
 - Run several workers; the lease model already allows it. Add per-provider rate limiting and
   backoff, since the model becomes the bottleneck.
 - Larger documents need chunked extraction and page-level quote locations.
