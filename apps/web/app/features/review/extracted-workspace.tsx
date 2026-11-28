@@ -20,17 +20,25 @@ import { rowState } from "./review-model";
 import { useReviewSession } from "./use-review-session";
 import { DocumentPane, PaneFoot, PaneHead, PaneStrip, ReviewPane, Split } from "./workspace-frame";
 
+const TYPE_PHRASE = {
+  invoice: "an invoice",
+  lease: "a lease",
+  market_report: "a market report",
+} as const;
+
 /** A version with values. Evidence on the left, decision on the right. */
 export function ExtractedWorkspace({
   detail,
   refreshError,
   onRetryRefresh,
   onGoToCurrent,
+  onChangeType,
 }: {
   detail: DocumentDetail;
   refreshError: Error | null;
   onRetryRefresh: () => void;
   onGoToCurrent: () => void;
+  onChangeType: () => void;
 }) {
   const session = useReviewSession(detail);
   const { version } = detail;
@@ -52,6 +60,19 @@ export function ExtractedWorkspace({
           <PaneStrip icon={SquareLock02Icon} tone="info">
             Viewing v{version.version}, read-only. Evidence is located in v{version.version}'s own
             text.
+          </PaneStrip>
+        ) : null}
+        {/* Not one field found usually means the wrong type, which only a type change fixes. */}
+        {!session.readOnly && version.values.every((value) => value.value === null) ? (
+          <PaneStrip icon={AlertCircleIcon} tone="warning">
+            <span className="flex items-center gap-2">
+              <span className="min-w-0 flex-1">
+                No field was found. Is this {TYPE_PHRASE[version.type]}?
+              </span>
+              <Button variant="outline" size="xs" onClick={onChangeType}>
+                Change type
+              </Button>
+            </span>
           </PaneStrip>
         ) : null}
         {refreshError === null ? null : (

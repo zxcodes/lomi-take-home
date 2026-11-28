@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { UploadVersionDialog } from "@/features/documents/upload-version-dialog";
 
+import { ChangeTypeDialog } from "./change-type-dialog";
 import { ExtractedWorkspace } from "./extracted-workspace";
 import { NotReadyWorkspace } from "./not-ready-workspace";
 import { documentDetailQueryOptions } from "./review-queries";
@@ -22,6 +23,7 @@ export function ReviewPage({
   const detail = detailQuery.data;
   const navigate = useNavigate();
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [typeOpen, setTypeOpen] = useState(false);
 
   function showVersion(next: number | undefined) {
     void navigate({
@@ -39,6 +41,7 @@ export function ReviewPage({
         detail={detail}
         onSelectVersion={showVersion}
         onUploadVersion={() => setUploadOpen(true)}
+        onChangeType={() => setTypeOpen(true)}
       />
       {extracted ? (
         <ExtractedWorkspace
@@ -48,6 +51,7 @@ export function ReviewPage({
           refreshError={detailQuery.isRefetchError ? detailQuery.error : null}
           onRetryRefresh={() => void detailQuery.refetch()}
           onGoToCurrent={() => showVersion(undefined)}
+          onChangeType={() => setTypeOpen(true)}
         />
       ) : (
         <NotReadyWorkspace detail={detail} onGoToCurrent={() => showVersion(undefined)} />
@@ -56,6 +60,11 @@ export function ReviewPage({
         document={uploadOpen ? detail : null}
         onClose={() => setUploadOpen(false)}
         onUploaded={() => showVersion(undefined)}
+      />
+      <ChangeTypeDialog
+        document={typeOpen ? detail : null}
+        onClose={() => setTypeOpen(false)}
+        onChanged={() => showVersion(undefined)}
       />
     </WorkspaceMain>
   );

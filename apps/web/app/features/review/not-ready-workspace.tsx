@@ -34,7 +34,7 @@ export function NotReadyWorkspace({
   onGoToCurrent: () => void;
 }) {
   const { version } = detail;
-  const fields = EXPECTED_FIELDS[detail.type];
+  const fields = EXPECTED_FIELDS[version.type];
   const supersededBy =
     detail.versions.find((summary) => summary.version > version.version)?.version ?? null;
   const earlierSuperseded = detail.versions.filter(
@@ -75,7 +75,7 @@ export function NotReadyWorkspace({
         <PaneHead>
           <span className="text-sm font-strong">{fields.length} fields</span>
           <span className="text-ui text-muted-foreground">
-            for {DOCUMENT_TYPE_LABEL[detail.type].toLowerCase()} documents
+            for {DOCUMENT_TYPE_LABEL[version.type].toLowerCase()} documents
           </span>
         </PaneHead>
         {earlierSuperseded.map((summary) => (

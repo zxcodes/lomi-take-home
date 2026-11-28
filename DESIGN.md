@@ -104,6 +104,14 @@ breakpoint) the panes stack and the page scrolls; the text pane caps at 320px.
   strips, the field list (max 46% height, scrolls), the inspector (scrolls), error strips,
   the action bar.
 
+**Type badge and Change type.** In the reviewer head the type is an outline badge. On the
+current version it is a button with a chevron that opens the Change type dialog; on an older
+version it is plain and shows that version's own type. The dialog lists every type as a radio
+choice (a sunken well with the brand ring when chosen) with its expected fields in mono `text-xs`;
+the current type is listed, disabled and marked "Current". One confirm: "Change and re-extract".
+When an extracted current version has no value at all, a warning strip in the review pane reads
+"No field was found. Is this a lease?" with a Change type button.
+
 **Field row.** Uniform 48px, `grid-cols-[16px_1fr_auto]`, `gap-2.5`, `px-2`, `rounded-lg`:
 glyph, then field name (`text-name`) over value (`text-ui font-strong` mono), then the row
 badge. Rows sit 2px apart. Selected row: `bg-plate shadow-plate`, unchanged on hover; other rows

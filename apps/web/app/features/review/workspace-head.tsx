@@ -1,5 +1,5 @@
 import type { DocumentDetail } from "@doc-review/protocol/api";
-import { ArrowLeft01Icon, Upload04Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, ArrowLeft01Icon, Upload04Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
 
@@ -20,10 +20,12 @@ export function WorkspaceHead({
   detail,
   onSelectVersion,
   onUploadVersion,
+  onChangeType,
 }: {
   detail: DocumentDetail;
   onSelectVersion: (version: number) => void;
   onUploadVersion: () => void;
+  onChangeType: () => void;
 }) {
   const viewed = detail.version;
   useShortcut("u", onUploadVersion);
@@ -42,7 +44,16 @@ export function WorkspaceHead({
       <h1 className="m-0 min-w-0 truncate text-title font-semibold" title={detail.title}>
         {detail.title}
       </h1>
-      <Badge variant="outline">{DOCUMENT_TYPE_LABEL[detail.type]}</Badge>
+      {viewed.isCurrent ? (
+        <Badge asChild variant="outline">
+          <button type="button" title="Change type" onClick={onChangeType}>
+            {DOCUMENT_TYPE_LABEL[viewed.type]}
+            <HugeiconsIcon icon={ArrowDown01Icon} strokeWidth={1.75} />
+          </button>
+        </Badge>
+      ) : (
+        <Badge variant="outline">{DOCUMENT_TYPE_LABEL[viewed.type]}</Badge>
+      )}
       <VersionStatusBadge status={viewed.status} />
       <span className="flex-1" />
       {detail.versions.length < 2 ? (
