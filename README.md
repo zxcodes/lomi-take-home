@@ -58,6 +58,7 @@ The API sits at the brief's paths on the same origin:
 | `GET /documents/:id/progress`  | Pending, approved, corrected and carried-over counts.                                    |
 | `POST /values/:id/review`      | `{"decision":"approved"}` or `{"decision":"corrected","correctedValue":"…","note":"…"}`. |
 | `POST /documents/:id/retry`    | Requeues a failed current version.                                                       |
+| `POST /documents/:id/type`     | `{"type":"lease"}`. 202. Re-extracts the same PDF under the new type as a new version.   |
 
 The UI pages are `/` and `/review/:id`, so they do not collide with the JSON routes.
 
@@ -99,7 +100,8 @@ dev-only substitutes. The LLM is faked only inside tests.
 Five tables ([`db/migrations`](db/migrations)).
 
 - **`documents`**: id, type, title.
-- **`document_versions`**: one row per uploaded PDF, with the PDF bytes, the parsed text and a
+- **`document_versions`**: one row per uploaded PDF, with the PDF bytes, the parsed text, the
+  document type it was extracted under and a
   status (`queued`, `extracting`, `extracted`, `failed`, `superseded`). The current version is
   the highest version number; there is no pointer to keep in step.
 - **`extraction_attempts`**: the job record. Lease token and expiry, model, prompt, raw response,
@@ -165,6 +167,13 @@ What follows from that:
   same transaction, so its late result fails the commit guard. The new version carries from the
   latest version that did finish extracting. Rejecting would make the uploader wait on work
   nobody wants; queueing behind it would spend a model call on a stale document.
+- **A wrong type is fixed by re-extracting, not editing.** The type decides which fields are
+  extracted, so changing it queues a new version from the same PDF under the new type, through
+  the same supersede path as an upload. Each version records its own type, so the old version
+  stays readable as what it was. Reviews carry from the latest extracted version of the same
+  type, so changing the type and back loses nothing. The type is not detected automatically:
+  that would be a second model call with its own failure state before extraction, and a wrong
+  guess would still need this action.
 - **Corrections are annotations.** `value` is always what the model extracted; the review holds
   the corrected value. Approving a gap confirms the document has no such value.
 - **Progress counts are disjoint.** A carried-over value counts as carried over, not as approved
@@ -178,8 +187,8 @@ What follows from that:
 
 ## Tests
 
-`pnpm test` runs 50 tests. The 29 in `packages/extraction` cover normalisation, the evidence
-check and the carry-over decision on the fixture PDFs. The 21 in `apps/worker` run the real
+`pnpm test` runs 54 tests. The 29 in `packages/extraction` cover normalisation, the evidence
+check and the carry-over decision on the fixture PDFs. The 25 in `apps/worker` run the real
 pipeline against the compose Postgres and Redis with only the model call faked, each file in its
 own throwaway database:
 
@@ -188,7 +197,9 @@ own throwaway database:
 - a lapsed lease is swept and re-run, three attempts end in `failed`, and Retry recovers it;
 - a late commit from a lost lease or a superseded version writes nothing;
 - invoice v1 to v2 leaves exactly `due_date` and `total_amount` pending;
-- after the queue is emptied mid-extraction, every version still ends extracted.
+- after the queue is emptied mid-extraction, every version still ends extracted;
+- a type change re-extracts under the new type, leaves the old version untouched, and carries
+  reviews when the type is changed back.
 
 Each rule was broken on purpose once to confirm its test fails.
 
