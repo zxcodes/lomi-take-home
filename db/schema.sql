@@ -36,7 +36,9 @@ CREATE TABLE public.document_versions (
     carried_from_version_id uuid,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     extracted_at timestamp with time zone,
+    document_type text NOT NULL,
     CONSTRAINT document_versions_check CHECK (((status = 'failed'::text) = (failure_reason IS NOT NULL))),
+    CONSTRAINT document_versions_document_type_check CHECK ((document_type = ANY (ARRAY['invoice'::text, 'lease'::text, 'market_report'::text]))),
     CONSTRAINT document_versions_status_check CHECK ((status = ANY (ARRAY['queued'::text, 'extracting'::text, 'extracted'::text, 'failed'::text, 'superseded'::text]))),
     CONSTRAINT document_versions_version_check CHECK ((version > 0))
 );
@@ -383,4 +385,5 @@ ALTER TABLE ONLY public.reviews
 
 INSERT INTO public.schema_migrations (version) VALUES
     ('20261127133101'),
-    ('20261127154812');
+    ('20261127154812'),
+    ('20261128080029');

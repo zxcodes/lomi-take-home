@@ -18,10 +18,11 @@ import {
   listVersionValues,
   type ListVersionValuesRow,
 } from "@doc-review/database/queries/reviews";
-import { retryVersion } from "@doc-review/database/uploads";
+import { changeDocumentType, retryVersion } from "@doc-review/database/uploads";
 import { locateQuote } from "@doc-review/extraction/evidence";
 import {
   StoredVersionStatus,
+  type ChangeTypeRequest,
   type DocumentDetail,
   type DocumentList,
   type DocumentListQuery,
@@ -165,6 +166,9 @@ async function readDocumentDetail(
   // Unreachable: the version was just listed and versions are never deleted.
   if (detail === null) throw new Error(`Version ${requested.id} vanished`);
   const summary = documentSummary(document);
+  // The version's own type, not the document's: an older version was extracted under the type
+  // it had then.
+  const versionType = DocumentType.parse(detail.documentType);
   const [values, progress] = await Promise.all([
     valueViews(db, requested.id, detail.parsedText),
     progressByVersion(db, [requested.id]),
@@ -181,6 +185,7 @@ async function readDocumentDetail(
     version: {
       id: detail.id,
       version: detail.version,
+      type: versionType,
       isCurrent: detail.version === document.version,
       status: StoredVersionStatus.parse(detail.status),
       failureReason: detail.failureReason,
@@ -188,7 +193,7 @@ async function readDocumentDetail(
       parsedText: detail.parsedText,
       carriedFromVersion: detail.carriedFromVersion,
       attempts: detail.attempts,
-      values: inExpectedOrder(summary.type, values),
+      values: inExpectedOrder(versionType, values),
       progress: progress.get(detail.id) ?? EMPTY_PROGRESS,
       createdAt: detail.createdAt.toISOString(),
       extractedAt: detail.extractedAt?.toISOString() ?? null,
@@ -215,6 +220,22 @@ export async function retryExtraction(documentId: string): Promise<ExtractionAcc
   }
   await enqueueExtraction(queued.versionId);
   return { id: documentId, version: queued.version, status: "queued" };
+}
+
+/** Queues the current PDF as a new version under another type and hands it to the worker. */
+export async function changeType(
+  documentId: string,
+  request: ChangeTypeRequest,
+): Promise<ExtractionAccepted> {
+  const result = await changeDocumentType(sql, { documentId, type: request.type });
+  if (result.outcome === "not_found") {
+    throw new ApiFailure("not_found", `No document ${documentId}.`);
+  }
+  if (result.outcome === "same_type") {
+    throw new ApiFailure("conflict", `The document is already of type ${request.type}.`);
+  }
+  await enqueueExtraction(result.queued.versionId);
+  return { id: documentId, version: result.queued.version, status: "queued" };
 }
 
 const ValueId = z.uuid();

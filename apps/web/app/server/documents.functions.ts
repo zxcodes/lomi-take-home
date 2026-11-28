@@ -1,10 +1,11 @@
-import { DocumentListQuery, ReviewRequest } from "@doc-review/protocol/api";
+import { ChangeTypeRequest, DocumentListQuery, ReviewRequest } from "@doc-review/protocol/api";
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { ApiFailure } from "./api-error.server";
 import {
+  changeType,
   getDocumentDetail,
   listDocumentSummaries,
   retryExtraction as retryCurrentVersion,
@@ -41,3 +42,7 @@ export const reviewValue = createServerFn({ method: "POST" })
 export const retryExtraction = createServerFn({ method: "POST" })
   .validator(z.strictObject({ documentId: z.string().min(1) }))
   .handler(({ data }) => retryCurrentVersion(data.documentId));
+
+export const changeDocumentType = createServerFn({ method: "POST" })
+  .validator(ChangeTypeRequest.extend({ documentId: z.string().min(1) }))
+  .handler(({ data }) => changeType(data.documentId, { type: data.type }));

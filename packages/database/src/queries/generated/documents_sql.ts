@@ -85,11 +85,68 @@ export async function cancelRunningAttempts(sql: Sql, args: CancelRunningAttempt
     await sql.unsafe(cancelRunningAttemptsQuery, [args.documentId], { prepare: true });
 }
 
+export const updateDocumentTypeQuery = `-- name: UpdateDocumentType :one
+update documents
+set type = $1
+where id = $2
+  and type <> $1
+returning id`;
+
+export interface UpdateDocumentTypeArgs {
+    type: string;
+    id: string;
+}
+
+export interface UpdateDocumentTypeRow {
+    id: string;
+}
+
+export async function updateDocumentType(sql: Sql, args: UpdateDocumentTypeArgs): Promise<UpdateDocumentTypeRow | null> {
+    const rows = await sql.unsafe(updateDocumentTypeQuery, [args.type, args.id], { prepare: true }).values();
+    if (rows.length !== 1) {
+        return null;
+    }
+    const row = rows[0]!;
+    return {
+        id: row[0]
+    };
+}
+
+export const getCurrentVersionFileQuery = `-- name: GetCurrentVersionFile :one
+select file_name, pdf
+from document_versions
+where document_id = $1
+order by version desc
+limit 1`;
+
+export interface GetCurrentVersionFileArgs {
+    documentId: string;
+}
+
+export interface GetCurrentVersionFileRow {
+    fileName: string;
+    pdf: Buffer;
+}
+
+export async function getCurrentVersionFile(sql: Sql, args: GetCurrentVersionFileArgs): Promise<GetCurrentVersionFileRow | null> {
+    const rows = await sql.unsafe(getCurrentVersionFileQuery, [args.documentId], { prepare: true }).values();
+    if (rows.length !== 1) {
+        return null;
+    }
+    const row = rows[0]!;
+    return {
+        fileName: row[0],
+        pdf: row[1]
+    };
+}
+
 export const insertNextVersionQuery = `-- name: InsertNextVersion :one
-insert into document_versions (document_id, version, file_name, pdf, carried_from_version_id)
+insert into document_versions
+  (document_id, version, document_type, file_name, pdf, carried_from_version_id)
 select
   d.id,
   coalesce((select max(v.version) from document_versions v where v.document_id = d.id), 0) + 1,
+  d.type,
   $1,
   $2,
   (
@@ -430,6 +487,7 @@ export const getVersionDetailQuery = `-- name: GetVersionDetail :one
 select
   dv.id,
   dv.version,
+  dv.document_type,
   dv.status,
   dv.failure_reason,
   dv.file_name,
@@ -454,6 +512,7 @@ export interface GetVersionDetailArgs {
 export interface GetVersionDetailRow {
     id: string;
     version: number;
+    documentType: string;
     status: string;
     failureReason: string | null;
     fileName: string;
@@ -473,14 +532,15 @@ export async function getVersionDetail(sql: Sql, args: GetVersionDetailArgs): Pr
     return {
         id: row[0],
         version: row[1],
-        status: row[2],
-        failureReason: row[3],
-        fileName: row[4],
-        parsedText: row[5],
-        carriedFromVersion: row[6],
-        attempts: row[7],
-        createdAt: row[8],
-        extractedAt: row[9]
+        documentType: row[2],
+        status: row[3],
+        failureReason: row[4],
+        fileName: row[5],
+        parsedText: row[6],
+        carriedFromVersion: row[7],
+        attempts: row[8],
+        createdAt: row[9],
+        extractedAt: row[10]
     };
 }
 

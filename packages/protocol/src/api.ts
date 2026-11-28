@@ -76,6 +76,8 @@ export type VersionSummary = z.infer<typeof VersionSummary>;
 export const VersionDetail = z.strictObject({
   id: z.string(),
   version: z.number().int().positive(),
+  /** The type this version is extracted under; its values are that type's fields. */
+  type: DocumentType,
   /** Only the current version accepts reviews; older ones are read-only. */
   isCurrent: z.boolean(),
   status: StoredVersionStatus,
@@ -188,7 +190,14 @@ export const ReviewRequest = z.discriminatedUnion("decision", [
 ]);
 export type ReviewRequest = z.infer<typeof ReviewRequest>;
 
-/** 202 from an upload, a new version or a retry: the work is queued, not done. */
+/**
+ * `POST /documents/:id/type`. Re-extracts the current version's PDF under `type` as a new
+ * version; older versions keep the type they were extracted under.
+ */
+export const ChangeTypeRequest = z.strictObject({ type: DocumentType });
+export type ChangeTypeRequest = z.infer<typeof ChangeTypeRequest>;
+
+/** 202 from an upload, a new version, a type change or a retry: the work is queued, not done. */
 export const ExtractionAccepted = z.strictObject({
   /** The document id. */
   id: z.string(),

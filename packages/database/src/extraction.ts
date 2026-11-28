@@ -233,6 +233,7 @@ export async function commitExtraction(
     const previousVersion = await getPreviousExtractedVersion(tx, {
       documentId: version.documentId,
       version: version.version,
+      documentType: version.documentType,
     });
     const previous =
       previousVersion === null ? [] : await readPreviousFields(tx, previousVersion.id);

@@ -2,9 +2,8 @@ import type { QuerySql as Sql } from "../../client";
 
 export const lockVersionQuery = `-- name: LockVersion :one
 
-select v.id, v.document_id, v.version, v.status, d.type as document_type
+select v.id, v.document_id, v.version, v.status, v.document_type
 from document_versions v
-join documents d on d.id = v.document_id
 where v.id = $1
 for update of v`;
 
@@ -63,7 +62,7 @@ export async function tryLockVersion(sql: Sql, args: TryLockVersionArgs): Promis
 }
 
 export const lockVersionOfAttemptQuery = `-- name: LockVersionOfAttempt :one
-select v.id, v.document_id, v.version, v.status, v.parsed_text
+select v.id, v.document_id, v.version, v.status, v.parsed_text, v.document_type
 from document_versions v
 where v.id = (select a.version_id from extraction_attempts a where a.id = $1)
 for update of v`;
@@ -78,6 +77,7 @@ export interface LockVersionOfAttemptRow {
     version: number;
     status: string;
     parsedText: string | null;
+    documentType: string;
 }
 
 export async function lockVersionOfAttempt(sql: Sql, args: LockVersionOfAttemptArgs): Promise<LockVersionOfAttemptRow | null> {
@@ -91,7 +91,8 @@ export async function lockVersionOfAttempt(sql: Sql, args: LockVersionOfAttemptA
         documentId: row[1],
         version: row[2],
         status: row[3],
-        parsedText: row[4]
+        parsedText: row[4],
+        documentType: row[5]
     };
 }
 
@@ -426,6 +427,7 @@ select id, version
 from document_versions
 where document_id = $1
   and version < $2
+  and document_type = $3
   and status = 'extracted'
 order by version desc
 limit 1`;
@@ -433,6 +435,7 @@ limit 1`;
 export interface GetPreviousExtractedVersionArgs {
     documentId: string;
     version: number;
+    documentType: string;
 }
 
 export interface GetPreviousExtractedVersionRow {
@@ -441,7 +444,7 @@ export interface GetPreviousExtractedVersionRow {
 }
 
 export async function getPreviousExtractedVersion(sql: Sql, args: GetPreviousExtractedVersionArgs): Promise<GetPreviousExtractedVersionRow | null> {
-    const rows = await sql.unsafe(getPreviousExtractedVersionQuery, [args.documentId, args.version], { prepare: true }).values();
+    const rows = await sql.unsafe(getPreviousExtractedVersionQuery, [args.documentId, args.version, args.documentType], { prepare: true }).values();
     if (rows.length !== 1) {
         return null;
     }

@@ -33,13 +33,32 @@ where state = 'running'
     where document_id = @document_id
   );
 
+-- name: UpdateDocumentType :one
+-- Returns no row when the document already has this type, so a no-op change writes nothing.
+-- The caller holds the document lock and inserts the version under the new type next.
+update documents
+set type = @type
+where id = @id
+  and type <> @type
+returning id;
+
+-- name: GetCurrentVersionFile :one
+select file_name, pdf
+from document_versions
+where document_id = @document_id
+order by version desc
+limit 1;
+
 -- name: InsertNextVersion :one
 -- Version max + 1 as queued, carrying from the latest extracted version. The caller holds the
--- document lock, so two uploads cannot pick the same number.
-insert into document_versions (document_id, version, file_name, pdf, carried_from_version_id)
+-- document lock, so two uploads cannot pick the same number. The version takes the document's
+-- type as it stands in this transaction, so documents.type is always the current version's.
+insert into document_versions
+  (document_id, version, document_type, file_name, pdf, carried_from_version_id)
 select
   d.id,
   coalesce((select max(v.version) from document_versions v where v.document_id = d.id), 0) + 1,
+  d.type,
   @file_name,
   @pdf,
   (
@@ -168,6 +187,7 @@ order by version;
 select
   dv.id,
   dv.version,
+  dv.document_type,
   dv.status,
   dv.failure_reason,
   dv.file_name,

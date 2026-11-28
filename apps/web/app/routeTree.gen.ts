@@ -16,6 +16,7 @@ import { Route as DocumentsDocumentIdRouteImport } from './routes/documents.$doc
 import { Route as ReviewDocumentIdRouteImport } from './routes/review.$documentId'
 import { Route as DocumentsDocumentIdProgressRouteImport } from './routes/documents.$documentId.progress'
 import { Route as DocumentsDocumentIdRetryRouteImport } from './routes/documents.$documentId.retry'
+import { Route as DocumentsDocumentIdTypeRouteImport } from './routes/documents.$documentId.type'
 import { Route as DocumentsDocumentIdVersionsRouteImport } from './routes/documents.$documentId.versions'
 import { Route as ValuesValueIdReviewRouteImport } from './routes/values.$valueId.review'
 
@@ -56,6 +57,11 @@ const DocumentsDocumentIdRetryRoute =
     path: '/retry',
     getParentRoute: () => DocumentsDocumentIdRoute,
   } as any)
+const DocumentsDocumentIdTypeRoute = DocumentsDocumentIdTypeRouteImport.update({
+  id: '/type',
+  path: '/type',
+  getParentRoute: () => DocumentsDocumentIdRoute,
+} as any)
 const DocumentsDocumentIdVersionsRoute =
   DocumentsDocumentIdVersionsRouteImport.update({
     id: '/versions',
@@ -76,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/review/$documentId': typeof ReviewDocumentIdRoute
   '/documents/$documentId/progress': typeof DocumentsDocumentIdProgressRoute
   '/documents/$documentId/retry': typeof DocumentsDocumentIdRetryRoute
+  '/documents/$documentId/type': typeof DocumentsDocumentIdTypeRoute
   '/documents/$documentId/versions': typeof DocumentsDocumentIdVersionsRoute
   '/values/$valueId/review': typeof ValuesValueIdReviewRoute
 }
@@ -87,6 +94,7 @@ export interface FileRoutesByTo {
   '/review/$documentId': typeof ReviewDocumentIdRoute
   '/documents/$documentId/progress': typeof DocumentsDocumentIdProgressRoute
   '/documents/$documentId/retry': typeof DocumentsDocumentIdRetryRoute
+  '/documents/$documentId/type': typeof DocumentsDocumentIdTypeRoute
   '/documents/$documentId/versions': typeof DocumentsDocumentIdVersionsRoute
   '/values/$valueId/review': typeof ValuesValueIdReviewRoute
 }
@@ -99,6 +107,7 @@ export interface FileRoutesById {
   '/review/$documentId': typeof ReviewDocumentIdRoute
   '/documents/$documentId/progress': typeof DocumentsDocumentIdProgressRoute
   '/documents/$documentId/retry': typeof DocumentsDocumentIdRetryRoute
+  '/documents/$documentId/type': typeof DocumentsDocumentIdTypeRoute
   '/documents/$documentId/versions': typeof DocumentsDocumentIdVersionsRoute
   '/values/$valueId/review': typeof ValuesValueIdReviewRoute
 }
@@ -112,6 +121,7 @@ export interface FileRouteTypes {
     | '/review/$documentId'
     | '/documents/$documentId/progress'
     | '/documents/$documentId/retry'
+    | '/documents/$documentId/type'
     | '/documents/$documentId/versions'
     | '/values/$valueId/review'
   fileRoutesByTo: FileRoutesByTo
@@ -123,6 +133,7 @@ export interface FileRouteTypes {
     | '/review/$documentId'
     | '/documents/$documentId/progress'
     | '/documents/$documentId/retry'
+    | '/documents/$documentId/type'
     | '/documents/$documentId/versions'
     | '/values/$valueId/review'
   id:
@@ -134,6 +145,7 @@ export interface FileRouteTypes {
     | '/review/$documentId'
     | '/documents/$documentId/progress'
     | '/documents/$documentId/retry'
+    | '/documents/$documentId/type'
     | '/documents/$documentId/versions'
     | '/values/$valueId/review'
   fileRoutesById: FileRoutesById
@@ -197,6 +209,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocumentsDocumentIdRetryRouteImport
       parentRoute: typeof DocumentsDocumentIdRoute
     }
+    '/documents/$documentId/type': {
+      id: '/documents/$documentId/type'
+      path: '/type'
+      fullPath: '/documents/$documentId/type'
+      preLoaderRoute: typeof DocumentsDocumentIdTypeRouteImport
+      parentRoute: typeof DocumentsDocumentIdRoute
+    }
     '/documents/$documentId/versions': {
       id: '/documents/$documentId/versions'
       path: '/versions'
@@ -217,12 +236,14 @@ declare module '@tanstack/react-router' {
 interface DocumentsDocumentIdRouteChildren {
   DocumentsDocumentIdProgressRoute: typeof DocumentsDocumentIdProgressRoute
   DocumentsDocumentIdRetryRoute: typeof DocumentsDocumentIdRetryRoute
+  DocumentsDocumentIdTypeRoute: typeof DocumentsDocumentIdTypeRoute
   DocumentsDocumentIdVersionsRoute: typeof DocumentsDocumentIdVersionsRoute
 }
 
 const DocumentsDocumentIdRouteChildren: DocumentsDocumentIdRouteChildren = {
   DocumentsDocumentIdProgressRoute: DocumentsDocumentIdProgressRoute,
   DocumentsDocumentIdRetryRoute: DocumentsDocumentIdRetryRoute,
+  DocumentsDocumentIdTypeRoute: DocumentsDocumentIdTypeRoute,
   DocumentsDocumentIdVersionsRoute: DocumentsDocumentIdVersionsRoute,
 }
 

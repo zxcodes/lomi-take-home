@@ -4,9 +4,9 @@
 
 -- name: LockVersion :one
 -- Waits for the row: a claim or an outcome must see the version's latest state.
-select v.id, v.document_id, v.version, v.status, d.type as document_type
+-- The type is the version's own: a type change extracts a new version, never this one.
+select v.id, v.document_id, v.version, v.status, v.document_type
 from document_versions v
-join documents d on d.id = v.document_id
 where v.id = sqlc.arg(version_id)
 for update of v;
 
@@ -18,7 +18,7 @@ where v.id = sqlc.arg(version_id)
 for update of v skip locked;
 
 -- name: LockVersionOfAttempt :one
-select v.id, v.document_id, v.version, v.status, v.parsed_text
+select v.id, v.document_id, v.version, v.status, v.parsed_text, v.document_type
 from document_versions v
 where v.id = (select a.version_id from extraction_attempts a where a.id = sqlc.arg(attempt_id))
 for update of v;
@@ -139,10 +139,13 @@ where a.id = sqlc.arg(attempt_id)
 returning a.version_id;
 
 -- name: GetPreviousExtractedVersion :one
+-- The carry-over source: the latest extracted version of the same type. A version extracted
+-- under another type has other fields, so after a type change and back it is skipped.
 select id, version
 from document_versions
 where document_id = sqlc.arg(document_id)
   and version < sqlc.arg(version)
+  and document_type = sqlc.arg(document_type)
   and status = 'extracted'
 order by version desc
 limit 1;
